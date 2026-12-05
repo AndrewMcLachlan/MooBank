@@ -21,8 +21,8 @@ file static class Extensions
         {
             var predicate = filters.Select(f =>
             {
-                var pattern = $"%{EscapeLikePattern(f)}%";
-                return (Expression<Func<Transaction, bool>>)(t => t.Description != null && EF.Functions.Like(t.Description, pattern, @"\"));
+                var pattern = LikePattern.Contains(f);
+                return (Expression<Func<Transaction, bool>>)(t => t.Description != null && EF.Functions.Like(t.Description, pattern, LikePattern.EscapeCharacter));
             });
             result = result.WhereAny(predicate);
         }
@@ -39,10 +39,4 @@ file static class Extensions
 
         return result;
     }
-
-    /// <summary>
-    /// Escapes LIKE pattern metacharacters (<c>%</c>, <c>_</c>, <c>[</c>) in user-supplied filter text.
-    /// </summary>
-    private static string EscapeLikePattern(string value) =>
-        value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_").Replace("[", @"\[");
 }

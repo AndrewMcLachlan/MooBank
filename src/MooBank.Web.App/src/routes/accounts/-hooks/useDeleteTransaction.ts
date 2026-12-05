@@ -4,7 +4,7 @@ import { toast } from "@andrewmclachlan/moo-ds";
 import type { Transaction } from "api/types.gen";
 import { deleteTransactionMutation } from "api/@tanstack/react-query.gen";
 import { useTransactionSearch } from "../-transactions/hooks/useTransactionSearch";
-import { buildTransactionsQueryKey, invalidateAccountViews, invalidateTransactionLists } from "./transactionKeys";
+import { buildTransactionsQueryKey, invalidateAccountViews, invalidateTransactionLists, removeTransactionFromPage, restoreTransactionPages, updateSearchTransactionLists } from "./transactionKeys";
 
 export const useDeleteTransaction = () => {
 
@@ -16,11 +16,13 @@ export const useDeleteTransaction = () => {
         ...deleteTransactionMutation(),
         onMutate: async (variables) => {
 
+            const searchSnapshot = await updateSearchTransactionLists(queryClient, removeTransactionFromPage((variables as any).path!.id));
+
             const queryKey = buildTransactionsQueryKey((variables as any).path!.instrumentId, filter, pageSize, page, sortField, sortDirection);
             await queryClient.cancelQueries({ queryKey });
 
             const previous = queryClient.getQueryData<PagedResult<Transaction>>(queryKey);
-            if (!previous?.results) return { queryKey, previous: undefined };
+            if (!previous?.results) return { queryKey, previous: undefined, searchSnapshot };
 
             const id = (variables as any).path!.id;
             const next: PagedResult<Transaction> = {
@@ -30,12 +32,13 @@ export const useDeleteTransaction = () => {
             };
             queryClient.setQueryData<PagedResult<Transaction>>(queryKey, next);
 
-            return { queryKey, previous };
+            return { queryKey, previous, searchSnapshot };
         },
         onError: (_error, _variables, context: any) => {
             if (context?.previous) {
                 queryClient.setQueryData(context.queryKey, context.previous);
             }
+            restoreTransactionPages(queryClient, context?.searchSnapshot);
         },
         // The balance view is derived from the transaction history, so it moves with the delete.
         onSettled: () => Promise.all([invalidateTransactionLists(queryClient), invalidateAccountViews(queryClient)]),

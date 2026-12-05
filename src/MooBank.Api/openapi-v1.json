@@ -2,7 +2,7 @@
   "openapi": "3.2.0",
   "info": {
     "title": "MooBank API",
-    "version": "2026.11.0"
+    "version": "2026.12.0"
   },
   "servers": [
     {
@@ -4956,6 +4956,47 @@
         }
       }
     },
+    "/search": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "Q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/stocks/{instrumentId}": {
       "get": {
         "tags": [
@@ -6203,6 +6244,83 @@
           },
           "404": {
             "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/search/transactions/{pageSize}/{pageNumber}": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "operationId": "search-all-transactions",
+        "parameters": [
+          {
+            "name": "Q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AccountIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Transaction"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -9790,6 +9908,97 @@
           null
         ]
       },
+      "SearchResultGroup": {
+        "required": [
+          "type",
+          "total",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SearchResultType"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultItem"
+            }
+          }
+        }
+      },
+      "SearchResultItem": {
+        "required": [
+          "type",
+          "id",
+          "name",
+          "parentId",
+          "subtitle"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SearchResultType"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SearchResults": {
+        "required": [
+          "query",
+          "groups",
+          "transactions"
+        ],
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultGroup"
+            }
+          },
+          "transactions": {
+            "$ref": "#/components/schemas/TransactionMatchSummary"
+          }
+        }
+      },
+      "SearchResultType": {
+        "enum": [
+          "Account",
+          "VirtualAccount",
+          "Share",
+          "Asset",
+          "BillAccount",
+          "Tag",
+          "Group",
+          "ForecastPlan",
+          "RetirementPlan"
+        ]
+      },
       "SeasonalitySettings": {
         "required": [
           "enabled"
@@ -10954,6 +11163,27 @@
           "extraInfo": { }
         }
       },
+      "TransactionAccountMatch": {
+        "required": [
+          "instrumentId",
+          "name",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "TransactionDeleteImpact": {
         "required": [
           "refunds",
@@ -11015,6 +11245,25 @@
           "Credit",
           "Debit"
         ]
+      },
+      "TransactionMatchSummary": {
+        "required": [
+          "total",
+          "accounts"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionAccountMatch"
+            }
+          }
+        }
       },
       "TransactionOffsetBy": {
         "required": [
@@ -11925,6 +12174,9 @@
     },
     {
       "name": "Rules"
+    },
+    {
+      "name": "Search"
     },
     {
       "name": "Stock Holding"

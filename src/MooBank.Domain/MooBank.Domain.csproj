@@ -27,7 +27,9 @@
     <InternalsVisibleTo Include="Asm.MooBank.Modules.Instruments.Tests" />
     <InternalsVisibleTo Include="Asm.MooBank.Modules.Reports.Tests" />
     <InternalsVisibleTo Include="Asm.MooBank.Modules.Retirement.Tests" />
+    <InternalsVisibleTo Include="Asm.MooBank.Modules.Search.Tests" />
     <InternalsVisibleTo Include="Asm.MooBank.Modules.Stocks.Tests" />
+    <InternalsVisibleTo Include="Asm.MooBank.Modules.Transactions.Tests" />
   </ItemGroup>
 
   <ItemGroup>

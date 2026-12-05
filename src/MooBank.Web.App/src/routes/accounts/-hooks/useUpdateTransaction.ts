@@ -5,7 +5,15 @@ import type { TransactionUpdate } from "models/transactions";
 import { toast } from "@andrewmclachlan/moo-ds";
 import { updateTransactionMutation } from "api/@tanstack/react-query.gen";
 import { useTransactionSearch } from "../-transactions/hooks/useTransactionSearch";
-import { buildTransactionsQueryKey, invalidateTransactionLists } from "./transactionKeys";
+import { buildTransactionsQueryKey, invalidateTransactionLists, restoreTransactionPages, updateSearchTransactionLists, updateTransactionInPage } from "./transactionKeys";
+
+const applyTransactionUpdate = (tr: Transaction, body: TransactionUpdate): Transaction => ({
+    ...tr,
+    notes: body.notes,
+    splits: body.splits,
+    excludeFromReporting: body.excludeFromReporting,
+    tags: body.splits.flatMap(s => s.tags),
+});
 
 export const useUpdateTransaction = () => {
 
@@ -17,31 +25,25 @@ export const useUpdateTransaction = () => {
         ...updateTransactionMutation(),
         onMutate: async (variables) => {
 
+            const body = variables.body as TransactionUpdate;
+            const update = updateTransactionInPage((variables as any).path!.id, tr => applyTransactionUpdate(tr, body));
+            const searchSnapshot = await updateSearchTransactionLists(queryClient, update);
+
             const queryKey = buildTransactionsQueryKey((variables as any).path!.instrumentId, filter, pageSize, page, sortField, sortDirection);
             await queryClient.cancelQueries({ queryKey });
 
             const previous = queryClient.getQueryData<PagedResult<Transaction>>(queryKey);
-            if (!previous?.results) return { queryKey, previous: undefined };
+            if (!previous?.results) return { queryKey, previous: undefined, searchSnapshot };
 
-            const body = variables.body as TransactionUpdate;
-            const next: PagedResult<Transaction> = {
-                ...previous,
-                results: previous.results.map(tr => tr.id === (variables as any).path!.id ? {
-                    ...tr,
-                    notes: body.notes,
-                    splits: body.splits,
-                    excludeFromReporting: body.excludeFromReporting,
-                    tags: body.splits.flatMap(s => s.tags),
-                } : tr),
-            };
-            queryClient.setQueryData<PagedResult<Transaction>>(queryKey, next);
+            queryClient.setQueryData<PagedResult<Transaction>>(queryKey, update(previous));
 
-            return { queryKey, previous };
+            return { queryKey, previous, searchSnapshot };
         },
         onError: (_error, _variables, context: any) => {
             if (context?.previous) {
                 queryClient.setQueryData(context.queryKey, context.previous);
             }
+            restoreTransactionPages(queryClient, context?.searchSnapshot);
         },
         onSettled: () => invalidateTransactionLists(queryClient),
     });
