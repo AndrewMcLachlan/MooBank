@@ -800,6 +800,28 @@ export type SavingsInterestReport = {
 
 export type ScheduleFrequency = 'Daily' | 'Weekly' | 'Monthly' | 'Yearly' | 'Fortnightly';
 
+export type SearchResultGroup = {
+    type: SearchResultType;
+    total: number;
+    items: Array<SearchResultItem>;
+};
+
+export type SearchResultItem = {
+    type: SearchResultType;
+    id: string;
+    name: string;
+    parentId: null | string;
+    subtitle: null | string;
+};
+
+export type SearchResults = {
+    query: string;
+    groups: Array<SearchResultGroup>;
+    transactions: TransactionMatchSummary;
+};
+
+export type SearchResultType = 'Account' | 'VirtualAccount' | 'Share' | 'Asset' | 'BillAccount' | 'Tag' | 'Group' | 'ForecastPlan' | 'RetirementPlan';
+
 export type SeasonalitySettings = {
     enabled: boolean;
 };
@@ -1064,6 +1086,12 @@ export type Transaction = {
     extraInfo?: unknown;
 };
 
+export type TransactionAccountMatch = {
+    instrumentId: string;
+    name: string;
+    count: number;
+};
+
 export type TransactionDeleteImpact = {
     refunds: Array<TransactionDeleteImpactRefund>;
     plannedItems: Array<TransactionDeleteImpactPlannedItem>;
@@ -1080,6 +1108,11 @@ export type TransactionDeleteImpactRefund = {
 };
 
 export type TransactionFilterType = 'None' | 'Credit' | 'Debit';
+
+export type TransactionMatchSummary = {
+    total: number;
+    accounts: Array<TransactionAccountMatch>;
+};
 
 export type TransactionOffsetBy = {
     transaction: Transaction;
@@ -4003,6 +4036,32 @@ export type RunRetirementProjectionResponses = {
 
 export type RunRetirementProjectionResponse = RunRetirementProjectionResponses[keyof RunRetirementProjectionResponses];
 
+export type SearchData = {
+    body?: never;
+    path?: never;
+    query: {
+        Q: string;
+        Limit?: number;
+    };
+    url: '/search';
+};
+
+export type SearchErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type SearchResponses = {
+    /**
+     * OK
+     */
+    200: SearchResults;
+};
+
+export type SearchResponse = SearchResponses[keyof SearchResponses];
+
 export type GetStockHoldingData = {
     body?: never;
     path: {
@@ -4660,6 +4719,30 @@ export type GetTransactionDeleteImpactResponses = {
 };
 
 export type GetTransactionDeleteImpactResponse = GetTransactionDeleteImpactResponses[keyof GetTransactionDeleteImpactResponses];
+
+export type SearchAllTransactionsData = {
+    body?: never;
+    path: {
+        pageSize: number;
+        pageNumber: number;
+    };
+    query: {
+        Q: string;
+        AccountIds?: Array<string>;
+        SortField?: string;
+        SortDirection: SortDirection;
+    };
+    url: '/search/transactions/{pageSize}/{pageNumber}';
+};
+
+export type SearchAllTransactionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<Transaction>;
+};
+
+export type SearchAllTransactionsResponse = SearchAllTransactionsResponses[keyof SearchAllTransactionsResponses];
 
 export type GetUserData = {
     body?: never;

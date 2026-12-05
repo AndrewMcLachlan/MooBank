@@ -138,8 +138,8 @@ function TransactionTags() {
                 <thead>
                     <tr>
                         <SortableTh className={`column-15 sortable ${sortDirection.toLowerCase()}`} sortField="name" sortDirection={sortDirection} onSort={() => setSort("name", changeSortDirection(sortDirection))} field="name">Name</SortableTh>
-                        <th className="column-40">Sub-tags</th>
-                        <th className="column-40">Parents</th>
+                        <th className="column-60">Sub-tags</th>
+                        <th className="column-20">Parents</th>
                         <PaginationTh pageNumber={pageNumber} numberOfPages={numberOfPages} onChange={pageChange} />
                     </tr>
                 </thead>

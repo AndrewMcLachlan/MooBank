@@ -1,6 +1,6 @@
-import type { QueryClient } from "@tanstack/react-query";
-import type { SortDirection } from "@andrewmclachlan/moo-ds";
-import type { TransactionFilterType, SortDirection as GenSortDirection } from "api/types.gen";
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import type { PagedResult, SortDirection } from "@andrewmclachlan/moo-ds";
+import type { Transaction, TransactionFilterType, SortDirection as GenSortDirection } from "api/types.gen";
 import type { TransactionsFilter } from "models/transactions";
 import {
     getTransactionsQueryKey,
@@ -18,7 +18,36 @@ export const invalidateTransactionLists = (queryClient: QueryClient) =>
     Promise.all([
         queryClient.invalidateQueries({ queryKey: [{ _id: "getTransactions" }] }),
         queryClient.invalidateQueries({ queryKey: [{ _id: "getUntaggedTransactions" }] }),
+        queryClient.invalidateQueries({ queryKey: searchTransactionListsKey }),
     ]);
+
+export const searchTransactionListsKey = [{ _id: "searchAllTransactions" }];
+
+export type TransactionPageUpdater = (page: PagedResult<Transaction>) => PagedResult<Transaction>;
+
+export type TransactionPageSnapshot = [QueryKey, PagedResult<Transaction> | undefined][];
+
+export const updateTransactionInPage = (transactionId: string, update: (transaction: Transaction) => Transaction): TransactionPageUpdater =>
+    (page) => ({ ...page, results: page.results.map(tr => tr.id === transactionId ? update(tr) : tr) });
+
+export const removeTransactionFromPage = (transactionId: string): TransactionPageUpdater =>
+    (page) => page.results.some(tr => tr.id === transactionId)
+        ? { ...page, results: page.results.filter(tr => tr.id !== transactionId), total: page.total - 1 }
+        : page;
+
+/**
+ * Optimistically applies an update to every cached page of the cross-account search grid (all
+ * terms, accounts, pages and sorts) and returns the previous pages for rollback.
+ */
+export const updateSearchTransactionLists = async (queryClient: QueryClient, update: TransactionPageUpdater): Promise<TransactionPageSnapshot> => {
+    await queryClient.cancelQueries({ queryKey: searchTransactionListsKey });
+    const snapshot = queryClient.getQueriesData<PagedResult<Transaction>>({ queryKey: searchTransactionListsKey });
+    queryClient.setQueriesData<PagedResult<Transaction>>({ queryKey: searchTransactionListsKey }, page => page?.results ? update(page) : page);
+    return snapshot;
+};
+
+export const restoreTransactionPages = (queryClient: QueryClient, snapshot: TransactionPageSnapshot | undefined) =>
+    snapshot?.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
 
 /**
  * Invalidates the account-derived views a transaction mutation affects: the accounts list, the

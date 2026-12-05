@@ -8,6 +8,7 @@ import { MooAppLayout } from "@andrewmclachlan/moo-app";
 import type { NavItem } from "@andrewmclachlan/moo-ds";
 import { useIsAuthenticated } from "@azure/msal-react";
 import { useHasRole } from "hooks";
+import { HeaderSearch } from "components/search/HeaderSearch";
 
 const Layout: React.FC = () => {
 
@@ -23,7 +24,7 @@ const Layout: React.FC = () => {
 
     return (
         <MooAppLayout
-            header={{ menu: menu, userMenu: userMenu, showAppInfo: true }}
+            header={{ menu: menu, userMenu: userMenu, showAppInfo: true, search: <HeaderSearch /> }}
             sidebar={{ navItems: sideMenu }}
         />
     );

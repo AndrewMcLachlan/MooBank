@@ -1,3 +1,4 @@
+import { emptyGuid } from "@andrewmclachlan/moo-ds";
 import type { TransactionSplit } from "api/types.gen";
 
 export type transactionTypeFilter = "" | "Debit" | "Credit";
@@ -28,10 +29,8 @@ export interface TransactionUpdate {
     splits?: TransactionSplit[];
 }
 
-// Each unsaved split needs a unique id so React keys and edit/remove operations
-// don't collide. The API uses the client-supplied id when creating new splits.
 export const newTransactionSplit = (): TransactionSplit => ({
-    id: crypto.randomUUID(),
+    id: emptyGuid,
     amount: 0,
     offsetBy: [],
     tags: [],

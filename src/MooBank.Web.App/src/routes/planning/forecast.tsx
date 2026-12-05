@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Sliders } from "@andrewmclachlan/moo-icons";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useForecastPlans } from "./-hooks/useForecastPlans";
 import { useForecastPlan } from "./-hooks/useForecastPlan";
 import { useForecastResult } from "./-hooks/useForecastResult";
@@ -13,25 +13,24 @@ import { PlannedItemsTable } from "./-components/PlannedItemsTable";
 import { ForecastSettingsModal } from "./-components/ForecastSettingsModal";
 import { CreateForecastPlan } from "./-components/CreateForecastPlan";
 import type { PageAction } from "@andrewmclachlan/moo-app";
+import { validatePlanSearch } from "./-utils/planSearch";
 
 export const Route = createFileRoute("/planning/forecast")({
+    validateSearch: validatePlanSearch,
     component: Forecast,
 });
 
 function Forecast() {
-    const [planId, setPlanId] = useState<string | null>(null);
+    const { plan: planParam } = Route.useSearch();
+    const navigate = useNavigate({ from: Route.fullPath });
     const [editOpen, setEditOpen] = useState(false);
 
     const { data: plans, isLoading: plansLoading } = useForecastPlans();
     const { data: accounts, isLoading: accountsLoading } = useAccounts();
     const { data: user } = useUser();
 
-    // Set planId when plans are loaded and one exists
-    useEffect(() => {
-        if (plans && plans.length > 0 && !planId) {
-            setPlanId(plans[0].id);
-        }
-    }, [plans, planId]);
+    const planId = (planParam && plans?.some(p => p.id === planParam) ? planParam : plans?.[0]?.id) ?? null;
+    const setPlanId = (id: string) => navigate({ search: { plan: id } as any, replace: true });
 
     const { data: plan } = useForecastPlan(planId);
     const { data: result, isFetching: resultLoading } = useForecastResult(planId);

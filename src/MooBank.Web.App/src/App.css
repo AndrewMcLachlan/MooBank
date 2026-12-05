@@ -22,6 +22,7 @@
 @import "css/visualiser" layer(moobank);
 @import "css/bills" layer(moobank);
 @import "css/tags" layer(moobank);
+@import "css/search" layer(moobank);
 @import "css/treeflex";
 
 @layer moobank {
