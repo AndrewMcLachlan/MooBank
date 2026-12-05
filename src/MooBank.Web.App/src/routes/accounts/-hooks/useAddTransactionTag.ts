@@ -3,7 +3,7 @@ import type { PagedResult } from "@andrewmclachlan/moo-ds";
 import type { Transaction, Tag } from "api/types.gen";
 import { addTag } from "api/sdk.gen";
 import { useTransactionSearch } from "../-transactions/hooks/useTransactionSearch";
-import { toast } from "@andrewmclachlan/moo-ds";
+import { emptyGuid, toast } from "@andrewmclachlan/moo-ds";
 import { buildTransactionsQueryKey, invalidateTransactionLists } from "./transactionKeys";
 
 export const useAddTransactionTag = () => {
@@ -37,7 +37,7 @@ export const useAddTransactionTag = () => {
                             ? { ...s, tags: [...s.tags, simpleTag] }
                             : s)
                         : [{
-                            id: crypto.randomUUID(),
+                            id: emptyGuid,
                             tags: [simpleTag],
                             amount: Math.abs(tr.amount),
                             offsetBy: [],
