@@ -1,39 +1,37 @@
 import type { Transaction, TransactionSplit } from "api/types.gen";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Col, Form, Row } from "@andrewmclachlan/moo-ds";
 import { NewTransactionSplit } from "./NewTransactionSplit";
 import { TransactionSplit as TransactionSplitPanel } from "./TransactionSplit";
 
 export const TransactionSplits: React.FC<TransactionSplitsProps> = ({transaction, onChange}) => {
 
-    const [splits, setSplits] = useState<TransactionSplit[]>(transaction.splits ?? []);
+    const nextKey = useRef(0);
+    const keyed = (split: TransactionSplit): KeyedSplit => ({ key: nextKey.current++, split });
+
+    const [rows, setRows] = useState<KeyedSplit[]>(() => (transaction.splits ?? []).map(keyed));
 
     useEffect(() => {
-        onChange(splits);
-    },[splits]);
+        onChange(rows.map(r => r.split));
+    },[rows]);
 
     const addSplit = (split: TransactionSplit) => {
-        setSplits([...splits, split]);
+        setRows([...rows, keyed(split)]);
     }
 
-    const splitChanged = (split: TransactionSplit) => {
-        const newSplits = [...splits];
-        newSplits.splice(newSplits.findIndex(o => o.id === split.id), 1, split);
-        setSplits(newSplits);
+    const splitChanged = (key: number, split: TransactionSplit) => {
+        setRows(rows.map(r => r.key === key ? { key, split } : r));
     };
 
-    const removeSplit = (id: string) => {
-        const newSplits = splits.filter(s => s.id !== id);
-        setSplits(newSplits);
+    const removeSplit = (key: number) => {
+        setRows(rows.filter(r => r.key !== key));
     }
 
     return (
         <>
             <div>
-                {splits?.map((split) =>
-                    <React.Fragment key={split.id}>
-                        <TransactionSplitPanel key={split.id} transaction={transaction} split={split} splitChanged={splitChanged} removeSplit={removeSplit} />
-                    </React.Fragment>
+                {rows.map(({ key, split }) =>
+                    <TransactionSplitPanel key={key} transaction={transaction} split={split} splitChanged={s => splitChanged(key, s)} removeSplit={() => removeSplit(key)} />
                 )}
             </div>
             <div>
@@ -46,6 +44,11 @@ export const TransactionSplits: React.FC<TransactionSplitsProps> = ({transaction
             </div>
         </>
     )
+}
+
+interface KeyedSplit {
+    key: number;
+    split: TransactionSplit;
 }
 
 export interface TransactionSplitsProps {
