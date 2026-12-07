@@ -1,4 +1,4 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Sliders } from "@andrewmclachlan/moo-icons";
 import { useMemo, useState } from "react";
 import { useRetirementPlans } from "./-retirement-hooks/useRetirementPlans";
@@ -19,13 +19,16 @@ import { CreateRetirementPlan } from "./-retirement-components/CreateRetirementP
 import { applyDraftToPlan, emptyDraft, pruneDraft } from "./-retirement-utils/tweaks";
 import type { RetirementProjectionOverrides } from "api/types.gen";
 import type { PageAction } from "@andrewmclachlan/moo-app";
+import { validatePlanSearch } from "./-utils/planSearch";
 
 export const Route = createFileRoute("/planning/retirement")({
+    validateSearch: validatePlanSearch,
     component: Retirement,
 });
 
 function Retirement() {
-    const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+    const { plan: planParam } = Route.useSearch();
+    const navigate = useNavigate({ from: Route.fullPath });
     const [editOpen, setEditOpen] = useState(false);
 
     // The tweak sliders' working copy: only the values actually moved, so an untouched slider reads
@@ -39,7 +42,8 @@ function Retirement() {
     // One plan is supported for now, so settle on it rather than offering a picker. Derived rather
     // than synchronised in an effect, so there is no render where the list has arrived but nothing
     // is selected.
-    const planId = selectedPlanId ?? plans?.[0]?.id ?? null;
+    const planId = (planParam && plans?.some(p => p.id === planParam) ? planParam : plans?.[0]?.id) ?? null;
+    const setSelectedPlanId = (id: string) => navigate({ search: { plan: id } as any, replace: true });
 
     const { data: plan } = useRetirementPlan(planId);
     const { updateAsync, isPending: saving } = useUpdateRetirementPlan();

@@ -37,11 +37,7 @@ internal class GetHandler(IQueryable<Domain.Entities.Transactions.Transaction> t
 
     private static Get MapSortFieldNames(Get filter)
     {
-        return filter.SortField switch
-        {
-            "AccountHolderName" => filter with { SortField = "User.FirstName" },
-            _ => filter,
-        };
+        return filter with { SortField = TransactionSortFields.Map(filter.SortField) };
     }
 
 }

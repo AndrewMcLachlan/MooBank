@@ -14,6 +14,8 @@ public class Module : IModule
     {
         new Endpoints.TransactionsEndpoints().MapGroup(endpoints).RequireAuthorization(Policies.GetInstrumentViewerPolicy());
 
+        new Endpoints.TransactionSearchEndpoints().MapGroup(endpoints).RequireAuthorization();
+
         return endpoints;
     }
 
