@@ -50,15 +50,15 @@ internal class SearchHandler(IQueryable<LogicalAccount> logicalAccounts, IQuerya
 
         var groupResults = new List<SearchResultGroup?>
         {
-            await GetGroup(SearchResultType.Account, logicalAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter)).Select(i => new Row { GuidId = i.Id, Name = i.Name }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.VirtualAccount, virtualInstruments.Where(v => v.ClosedDate == null && parentIds.Contains(v.ParentInstrumentId) && EF.Functions.Like(v.Name, pattern, LikePattern.EscapeCharacter)).Select(v => new Row { GuidId = v.Id, Name = v.Name, ParentGuid = v.ParentInstrumentId }), lowerTerm, limit, cancellationToken, row => row with { Subtitle = parentNames[row.ParentGuid!.Value] }),
-            await GetGroup(SearchResultType.Share, stockHoldings.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && (EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter) || EF.Functions.Like(i.Symbol.Symbol, pattern, LikePattern.EscapeCharacter))).Select(i => new Row { GuidId = i.Id, Name = i.Name, Subtitle = i.Symbol.Symbol }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.Asset, assets.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter)).Select(i => new Row { GuidId = i.Id, Name = i.Name }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.BillAccount, billAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter)).Select(i => new Row { GuidId = i.Id, Name = i.Name }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.Tag, tags.Where(t => EF.Functions.Like(t.Name, pattern, LikePattern.EscapeCharacter)).Select(t => new Row { IntId = t.Id, Name = t.Name }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.Group, groups.Where(g => g.OwnerId == user.Id && EF.Functions.Like(g.Name, pattern, LikePattern.EscapeCharacter)).Select(g => new Row { GuidId = g.Id, Name = g.Name }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.ForecastPlan, forecastPlans.Where(p => p.FamilyId == user.FamilyId && !p.IsArchived && EF.Functions.Like(p.Name, pattern, LikePattern.EscapeCharacter)).Select(p => new Row { GuidId = p.Id, Name = p.Name }), lowerTerm, limit, cancellationToken),
-            await GetGroup(SearchResultType.RetirementPlan, retirementPlans.Where(p => p.FamilyId == user.FamilyId && EF.Functions.Like(p.Name, pattern, LikePattern.EscapeCharacter)).Select(p => new Row { GuidId = p.Id, Name = p.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.Account, logicalAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter)).Select(i => new Row { Id = new RowId(i.Id), Name = i.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.VirtualAccount, virtualInstruments.Where(v => v.ClosedDate == null && parentIds.Contains(v.ParentInstrumentId) && EF.Functions.Like(v.Name, pattern, LikePattern.EscapeCharacter)).Select(v => new Row { Id = new RowId(v.Id), Name = v.Name, ParentGuid = v.ParentInstrumentId }), lowerTerm, limit, cancellationToken, row => row with { Subtitle = parentNames[row.ParentGuid!.Value] }),
+            await GetGroup(SearchResultType.Share, stockHoldings.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && (EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter) || EF.Functions.Like(i.Symbol.Symbol, pattern, LikePattern.EscapeCharacter))).Select(i => new Row { Id = new RowId(i.Id), Name = i.Name, Subtitle = i.Symbol.Symbol }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.Asset, assets.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter)).Select(i => new Row { Id = new RowId(i.Id), Name = i.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.BillAccount, billAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null && EF.Functions.Like(i.Name, pattern, LikePattern.EscapeCharacter)).Select(i => new Row { Id = new RowId(i.Id), Name = i.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.Tag, tags.Where(t => EF.Functions.Like(t.Name, pattern, LikePattern.EscapeCharacter)).Select(t => new Row { Id = new RowId(t.Id), Name = t.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.Group, groups.Where(g => g.OwnerId == user.Id && EF.Functions.Like(g.Name, pattern, LikePattern.EscapeCharacter)).Select(g => new Row { Id = new RowId(g.Id), Name = g.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.ForecastPlan, forecastPlans.Where(p => p.FamilyId == user.FamilyId && !p.IsArchived && EF.Functions.Like(p.Name, pattern, LikePattern.EscapeCharacter)).Select(p => new Row { Id = new RowId(p.Id), Name = p.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.RetirementPlan, retirementPlans.Where(p => p.FamilyId == user.FamilyId && EF.Functions.Like(p.Name, pattern, LikePattern.EscapeCharacter)).Select(p => new Row { Id = new RowId(p.Id), Name = p.Name }), lowerTerm, limit, cancellationToken),
         };
 
         var counts = await transactions.Where(t => openIds.Contains(t.AccountId) && EF.Functions.Like(t.Description, pattern, LikePattern.EscapeCharacter)).GroupBy(t => t.AccountId).Select(g => new { InstrumentId = g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
@@ -79,14 +79,14 @@ internal class SearchHandler(IQueryable<LogicalAccount> logicalAccounts, IQuerya
 
         var rows = await matches.OrderByDescending(r => r.Name.ToLower().StartsWith(lowerTerm)).ThenBy(r => r.Name).Take(limit).ToListAsync(cancellationToken);
 
-        return new SearchResultGroup(type, total, rows.Select(r => enrich?.Invoke(r) ?? r).Select(r => new SearchResultItem(type, (r.GuidId?.ToString() ?? r.IntId?.ToString())!, r.Name, r.ParentGuid?.ToString(), r.Subtitle)).ToList());
+        return new SearchResultGroup(type, total, rows.Select(r => enrich?.Invoke(r) ?? r).Select(r => new SearchResultItem(type, r.Id.Value!.ToString()!, r.Name, r.ParentGuid?.ToString(), r.Subtitle)).ToList());
     }
+
+    private readonly union RowId(Guid, int);
 
     private sealed record Row
     {
-        public Guid? GuidId { get; init; }
-
-        public int? IntId { get; init; }
+        public RowId Id { get; init; }
 
         public string Name { get; init; } = String.Empty;
 
