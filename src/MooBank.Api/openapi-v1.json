@@ -9996,7 +9996,8 @@
           "Tag",
           "Group",
           "ForecastPlan",
-          "RetirementPlan"
+          "RetirementPlan",
+          "Rule"
         ]
       },
       "SeasonalitySettings": {

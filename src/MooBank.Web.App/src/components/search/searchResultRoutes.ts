@@ -1,4 +1,4 @@
-import { BarChart, Hierarchy, PiggyBank, Stack, Tags, Trendline, TwoCoins } from "@andrewmclachlan/moo-icons";
+import { BarChart, Hierarchy, PiggyBank, Rules, Stack, Tags, Trendline, TwoCoins } from "@andrewmclachlan/moo-icons";
 import type { IconType } from "@andrewmclachlan/moo-ds";
 import type { SearchResultItem, SearchResultType } from "api/types.gen";
 
@@ -23,6 +23,7 @@ export const searchResultLink = (item: SearchResultItem): SearchLink => {
         case "Group": return { to: "/groups/$id/manage", params: { id: item.id } };
         case "ForecastPlan": return { to: "/planning/forecast", search: { plan: item.id } };
         case "RetirementPlan": return { to: "/planning/retirement", search: { plan: item.id } };
+        case "Rule": return { to: "/accounts/$id/rules", params: { id: item.parentId }, search: { search: item.name } };
     }
 };
 
@@ -36,4 +37,5 @@ export const searchGroupMeta: Record<SearchResultType, { label: string; icon: Ic
     Group: { label: "Groups", icon: Stack },
     ForecastPlan: { label: "Forecast plans", icon: Trendline },
     RetirementPlan: { label: "Retirement plans", icon: Trendline },
+    Rule: { label: "Rules", icon: Rules },
 };

@@ -11,6 +11,7 @@ public enum SearchResultType
     Group,
     ForecastPlan,
     RetirementPlan,
+    Rule,
 }
 
 public record SearchResultItem(SearchResultType Type, string Id, string Name, string? ParentId, string? Subtitle);

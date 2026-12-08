@@ -14,7 +14,7 @@ namespace Asm.MooBank.Modules.Search.Queries;
 
 public record Search(string Q, int? Limit = null) : IQuery<SearchResults>;
 
-internal class SearchHandler(IQueryable<LogicalAccount> logicalAccounts, IQueryable<VirtualInstrument> virtualInstruments, IQueryable<StockHolding> stockHoldings, IQueryable<Domain.Entities.Asset.Asset> assets, IQueryable<Domain.Entities.Utility.Account> billAccounts, IQueryable<Tag> tags, IQueryable<Group> groups, IQueryable<ForecastPlan> forecastPlans, IQueryable<RetirementPlan> retirementPlans, IQueryable<Transaction> transactions, Asm.MooBank.Models.User user) : IQueryHandler<Search, SearchResults>
+internal class SearchHandler(IQueryable<LogicalAccount> logicalAccounts, IQueryable<VirtualInstrument> virtualInstruments, IQueryable<StockHolding> stockHoldings, IQueryable<Domain.Entities.Asset.Asset> assets, IQueryable<Domain.Entities.Utility.Account> billAccounts, IQueryable<Tag> tags, IQueryable<Group> groups, IQueryable<ForecastPlan> forecastPlans, IQueryable<RetirementPlan> retirementPlans, IQueryable<Rule> rules, IQueryable<Transaction> transactions, Asm.MooBank.Models.User user) : IQueryHandler<Search, SearchResults>
 {
     private const int MinimumTermLength = 2;
     private const int DefaultLimit = 5;
@@ -34,8 +34,10 @@ internal class SearchHandler(IQueryable<LogicalAccount> logicalAccounts, IQuerya
         var lowerTerm = term.ToLower();
         var accessibleIds = user.Accounts.Concat(user.SharedAccounts).Distinct().ToList();
 
-        var parents = new List<InstrumentName>();
-        parents.AddRange(await logicalAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null).Select(i => new InstrumentName { Id = i.Id, Name = i.Name }).ToListAsync(cancellationToken));
+        var openAccounts = await logicalAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null).Select(i => new InstrumentName { Id = i.Id, Name = i.Name }).ToListAsync(cancellationToken);
+        var openAccountIds = openAccounts.Select(a => a.Id).ToList();
+
+        var parents = new List<InstrumentName>(openAccounts);
         parents.AddRange(await stockHoldings.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null).Select(i => new InstrumentName { Id = i.Id, Name = i.Name }).ToListAsync(cancellationToken));
         parents.AddRange(await assets.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null).Select(i => new InstrumentName { Id = i.Id, Name = i.Name }).ToListAsync(cancellationToken));
         parents.AddRange(await billAccounts.Where(i => accessibleIds.Contains(i.Id) && i.ClosedDate == null).Select(i => new InstrumentName { Id = i.Id, Name = i.Name }).ToListAsync(cancellationToken));
@@ -59,6 +61,7 @@ internal class SearchHandler(IQueryable<LogicalAccount> logicalAccounts, IQuerya
             await GetGroup(SearchResultType.Group, groups.Where(g => g.OwnerId == user.Id && EF.Functions.Like(g.Name, pattern, LikePattern.EscapeCharacter)).Select(g => new Row { Id = new RowId(g.Id), Name = g.Name }), lowerTerm, limit, cancellationToken),
             await GetGroup(SearchResultType.ForecastPlan, forecastPlans.Where(p => p.FamilyId == user.FamilyId && !p.IsArchived && EF.Functions.Like(p.Name, pattern, LikePattern.EscapeCharacter)).Select(p => new Row { Id = new RowId(p.Id), Name = p.Name }), lowerTerm, limit, cancellationToken),
             await GetGroup(SearchResultType.RetirementPlan, retirementPlans.Where(p => p.FamilyId == user.FamilyId && EF.Functions.Like(p.Name, pattern, LikePattern.EscapeCharacter)).Select(p => new Row { Id = new RowId(p.Id), Name = p.Name }), lowerTerm, limit, cancellationToken),
+            await GetGroup(SearchResultType.Rule, rules.Where(r => openAccountIds.Contains(r.InstrumentId) && (EF.Functions.Like(r.Contains, pattern, LikePattern.EscapeCharacter) || EF.Functions.Like(r.Description!, pattern, LikePattern.EscapeCharacter))).Select(r => new Row { Id = new RowId(r.Id), Name = r.Contains, ParentGuid = r.InstrumentId }), lowerTerm, limit, cancellationToken, row => row with { Subtitle = parentNames[row.ParentGuid!.Value] }),
         };
 
         var counts = await transactions.Where(t => openIds.Contains(t.AccountId) && EF.Functions.Like(t.Description, pattern, LikePattern.EscapeCharacter)).GroupBy(t => t.AccountId).Select(g => new { InstrumentId = g.Key, Count = g.Count() }).ToListAsync(cancellationToken);
