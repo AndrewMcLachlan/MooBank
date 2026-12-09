@@ -26,6 +26,14 @@ describe("searchResultLink", () => {
         });
     });
 
+    it("maps Rule to its account's rules filtered by the rule", () => {
+        expect(searchResultLink(item("Rule", { id: "7", parentId: "parent" }))).toEqual({
+            to: "/accounts/$id/rules",
+            params: { id: "parent" },
+            search: { search: "Plumber" },
+        });
+    });
+
     it("links the full page with the term", () => {
         expect(searchPageLink("plumber")).toEqual({ to: "/search", search: { q: "plumber" } });
     });

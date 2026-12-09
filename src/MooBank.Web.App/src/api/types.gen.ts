@@ -820,7 +820,7 @@ export type SearchResults = {
     transactions: TransactionMatchSummary;
 };
 
-export type SearchResultType = 'Account' | 'VirtualAccount' | 'Share' | 'Asset' | 'BillAccount' | 'Tag' | 'Group' | 'ForecastPlan' | 'RetirementPlan';
+export type SearchResultType = 'Account' | 'VirtualAccount' | 'Share' | 'Asset' | 'BillAccount' | 'Tag' | 'Group' | 'ForecastPlan' | 'RetirementPlan' | 'Rule';
 
 export type SeasonalitySettings = {
     enabled: boolean;

@@ -425,6 +425,64 @@ public class SearchTests : IDisposable
         Assert.Equal("Scope Bills Open", Assert.Single(group.Items).Name);
     }
 
+    /// <summary>
+    /// Given a rule on an accessible account that applies when a transaction contains "WOOLWORTHS"
+    /// When searching for "woolworths"
+    /// Then the rule is returned with its account as parent and subtitle
+    /// </summary>
+    [Fact]
+    public async Task Handle_MatchesRuleContains()
+    {
+        var account = AddAccount("Everyday");
+        AddRule(account.Id, "WOOLWORTHS");
+        await SaveAsync();
+
+        var results = await CreateHandler().Handle(new SearchQuery("woolworths"), TestContext.Current.CancellationToken);
+
+        var item = Assert.Single(Assert.Single(results.Groups).Items);
+        Assert.Equal(SearchResultType.Rule, item.Type);
+        Assert.Equal("WOOLWORTHS", item.Name);
+        Assert.Equal(account.Id.ToString(), item.ParentId);
+        Assert.Equal("Everyday", item.Subtitle);
+    }
+
+    /// <summary>
+    /// Given a rule whose description is "Weekly groceries"
+    /// When searching for "groceries"
+    /// Then the rule is returned
+    /// </summary>
+    [Fact]
+    public async Task Handle_MatchesRuleDescription()
+    {
+        var account = AddAccount("Everyday");
+        AddRule(account.Id, "WOOLWORTHS", "Weekly groceries");
+        await SaveAsync();
+
+        var results = await CreateHandler().Handle(new SearchQuery("groceries"), TestContext.Current.CancellationToken);
+
+        var item = Assert.Single(Assert.Single(results.Groups).Items);
+        Assert.Equal(SearchResultType.Rule, item.Type);
+    }
+
+    /// <summary>
+    /// Given matching rules on an inaccessible account and on a closed account
+    /// When searching
+    /// Then neither rule is returned
+    /// </summary>
+    [Fact]
+    public async Task Handle_ExcludesRulesOnInaccessibleOrClosedAccounts()
+    {
+        var hidden = AddAccount("Someone Else's", accessible: false);
+        var closed = AddAccount("Old Account", closedDate: new DateOnly(2020, 1, 1));
+        AddRule(hidden.Id, "WOOLWORTHS");
+        AddRule(closed.Id, "WOOLWORTHS");
+        await SaveAsync();
+
+        var results = await CreateHandler().Handle(new SearchQuery("woolworths"), TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain(results.Groups, g => g.Type == SearchResultType.Rule);
+    }
+
     private SearchHandler CreateHandler() => new(
         _context.Set<LogicalAccount>(),
         _context.Set<VirtualInstrument>(),
@@ -435,6 +493,7 @@ public class SearchTests : IDisposable
         _context.Set<Group>(),
         _context.Set<ForecastPlan>(),
         _context.Set<RetirementPlan>(),
+        _context.Set<Rule>(),
         _context.Set<Transaction>(),
         _user);
 
@@ -500,6 +559,9 @@ public class SearchTests : IDisposable
         StartDate = DateOnly.FromDateTime(DateTime.Today),
         EndDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1)),
     };
+
+    private void AddRule(Guid instrumentId, string contains, string? description = null) =>
+        _context.Add(new Rule { InstrumentId = instrumentId, Contains = contains, Description = description });
 
     private async Task SaveAsync() => await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
 }
