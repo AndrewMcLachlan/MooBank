@@ -12,7 +12,7 @@ internal class TransactionRawRepository(MooBankContext context) : Asm.Domain.Inf
     public async Task<IEnumerable<TransactionRawSummary>> GetSummaries(Guid accountId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default) =>
         await Entities.AsNoTracking()
                       .Where(t => t.AccountId == accountId && t.Date >= startDate && t.Date <= endDate)
-                      .Select(t => new TransactionRawSummary(t.Details, t.Date, t.Credit, t.Debit, t.Balance))
+                      .Select(t => new TransactionRawSummary(t.Details, t.Date, t.Credit, t.Debit, t.Balance, t.OriginalDescription))
                       .ToListAsync(cancellationToken);
 
     public Task<TransactionRaw?> GetZeroBalance(Guid accountId, string details, DateOnly transactionTime, decimal debit, decimal credit, CancellationToken cancellationToken = default) =>

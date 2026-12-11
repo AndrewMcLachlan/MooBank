@@ -82,14 +82,22 @@ internal partial class MacquarieImporter(ITransactionRawRepository transactionRa
 
             endBalance ??= balance;
 
-            if (checkTransactions.Any(t => t.Details == record.Details && t.Date == transactionTime && t.Debit == debit && t.Credit == credit && t.Balance == balance))
+            var sameTransaction = checkTransactions.Where(t => IsSameDescription(t, record) && t.Date == transactionTime && t.Debit == debit && t.Credit == credit).ToList();
+
+            if (sameTransaction.Any(t => t.Balance == balance))
             {
                 logger.LogInformation("Duplicate transaction found {details} {date}", record.Details, transactionTime);
                 continue;
             }
-            else if (checkTransactions.Any(t => t.Details == record.Details && t.Date == transactionTime && t.Debit == debit && t.Credit == credit))
+            else if (sameTransaction.Count > 0)
             {
-                var existing = await transactionRawRepository.GetZeroBalance(instrumentId, record.Details, transactionTime, debit, credit, cancellationToken);
+                TransactionRaw? existing = null;
+
+                foreach (var details in sameTransaction.Select(t => t.Details ?? record.Details).Distinct())
+                {
+                    existing = await transactionRawRepository.GetZeroBalance(instrumentId, details, transactionTime, debit, credit, cancellationToken);
+                    if (existing is not null) break;
+                }
 
                 if (existing is not null)
                 {
@@ -204,6 +212,13 @@ internal partial class MacquarieImporter(ITransactionRawRepository transactionRa
 
         return (await transactionRawRepository.GetSummaries(instrumentId, dates.Min(), dates.Max(), cancellationToken)).ToList();
     }
+
+    /// <summary>
+    /// Macquarie rewrites a transfer's Details between exports (a linked account's nickname one day, its number the next), but not its Original Description.
+    /// </summary>
+    private static bool IsSameDescription(TransactionRawSummary existing, MacquarieCsvRecord record) =>
+        existing.Details == record.Details ||
+        (!String.IsNullOrEmpty(existing.OriginalDescription) && existing.OriginalDescription == record.OriginalDescription);
 
     private static string? GetDetails(string? details, string? subcategory) =>
         details switch

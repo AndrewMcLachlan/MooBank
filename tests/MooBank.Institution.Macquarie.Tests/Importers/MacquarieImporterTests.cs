@@ -245,6 +245,48 @@ public class MacquarieImporterTests
     }
 
     /// <summary>
+    /// Given an existing transfer whose Details Macquarie has since rewritten, but with the same original description, date, amount and balance
+    /// When the file is imported
+    /// Then the row is skipped as a duplicate.
+    /// </summary>
+    [Fact]
+    public async Task Import_RenamedTransferWithSameOriginalDescription_IsSkipped()
+    {
+        _rawRepositoryMock
+            .Setup(r => r.GetSummaries(_instrumentId, It.IsAny<DateOnly>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new TransactionRawSummary("To Personal - Internal Transfer", new DateOnly(2026, 11, 1), 0m, 500m, 12000m, "Transfer to linked account xx1059 - Internal transfer")]);
+
+        var importer = CreateImporter();
+
+        await importer.Import(_instrumentId, _institutionAccountId, ToStream(
+            "01 Nov 2026,Transfer To Linked Account Xx1059 - Internal Transfer,Joint,Transfers,Transfers,,,500,,12000,Transfer to linked account xx1059 - Internal transfer"),
+            TestContext.Current.CancellationToken);
+
+        Assert.Empty(_captured);
+    }
+
+    /// <summary>
+    /// Given an existing transaction with a different description but the same date, amount and balance, and no original description recorded
+    /// When the file is imported
+    /// Then the row is inserted.
+    /// </summary>
+    [Fact]
+    public async Task Import_DifferentDetailsWithoutOriginalDescription_InsertsAsNew()
+    {
+        _rawRepositoryMock
+            .Setup(r => r.GetSummaries(_instrumentId, It.IsAny<DateOnly>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new TransactionRawSummary("Coffee", new DateOnly(2024, 6, 20), 0m, 45.50m, 4954.50m)]);
+
+        var importer = CreateImporter();
+
+        await importer.Import(_instrumentId, _institutionAccountId, ToStream(
+            "20 Jun 2024,Groceries,Account,Food,Supermarket,,,45.50,,4954.50,Woolworths"),
+            TestContext.Current.CancellationToken);
+
+        Assert.Single(_captured);
+    }
+
+    /// <summary>
     /// Given an existing pending transaction matching on details, date and amount but not balance
     /// When the file is imported
     /// Then the pending row's balance is updated and the row is skipped (not re-inserted).
@@ -268,6 +310,40 @@ public class MacquarieImporterTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(4954.50m, pending.Balance);
+        Assert.Empty(_captured);
+    }
+
+    /// <summary>
+    /// Given a settled transaction and a pending transfer on the same date and amount, where Macquarie has since rewritten the transfer's Details but not its original description
+    /// When the file is imported
+    /// Then the pending transfer is found by its stored Details and its balance updated, and the row is not re-inserted.
+    /// </summary>
+    [Fact]
+    public async Task Import_RenamedPendingTransfer_UpdatesBalanceAndSkips()
+    {
+        _rawRepositoryMock
+            .Setup(r => r.GetSummaries(_instrumentId, It.IsAny<DateOnly>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                new TransactionRawSummary("Transfer To Linked Account Xx1059 - Internal Transfer", new DateOnly(2026, 11, 1), 0m, 500m, 9000m),
+                new TransactionRawSummary("To Personal - Internal Transfer", new DateOnly(2026, 11, 1), 0m, 500m, 0m, "Transfer to linked account xx1059 - Internal transfer"),
+            ]);
+
+        _rawRepositoryMock
+            .Setup(r => r.GetZeroBalance(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<DateOnly>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((TransactionRaw?)null);
+
+        var pending = new TransactionRaw(Guid.NewGuid()) { Balance = 0m };
+        _rawRepositoryMock
+            .Setup(r => r.GetZeroBalance(_instrumentId, "To Personal - Internal Transfer", new DateOnly(2026, 11, 1), 500m, 0m, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(pending);
+
+        var importer = CreateImporter();
+
+        await importer.Import(_instrumentId, _institutionAccountId, ToStream(
+            "01 Nov 2026,Transfer To Linked Account Xx1059 - Internal Transfer,Joint,Transfers,Transfers,,,500,,12000,Transfer to linked account xx1059 - Internal transfer"),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(12000m, pending.Balance);
         Assert.Empty(_captured);
     }
 
