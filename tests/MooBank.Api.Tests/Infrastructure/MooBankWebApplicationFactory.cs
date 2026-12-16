@@ -70,6 +70,13 @@ public class MooBankWebApplicationFactory : WebApplicationFactory<Program>
         });
 
         builder.UseEnvironment("Testing");
+
+        // Match the validation the host applies in Development, so a missing registration fails here.
+        builder.UseDefaultServiceProvider(options =>
+        {
+            options.ValidateScopes = true;
+            options.ValidateOnBuild = true;
+        });
     }
 
     /// <summary>
