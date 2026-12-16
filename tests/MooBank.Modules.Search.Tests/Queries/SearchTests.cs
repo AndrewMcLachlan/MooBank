@@ -493,7 +493,6 @@ public class SearchTests : IDisposable
         _context.Set<Group>(),
         _context.Set<ForecastPlan>(),
         _context.Set<RetirementPlan>(),
-        _context.Set<Rule>(),
         _context.Set<Transaction>(),
         _user);
 
