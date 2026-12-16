@@ -190,7 +190,7 @@ jobs:
         reporttypes: 'MarkdownAssembliesSummary;Cobertura;'
 
     - name: Add Coverage PR Comment
-      uses: marocchino/sticky-pull-request-comment@v3
+      uses: marocchino/sticky-pull-request-comment@v4
       if: (github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       with:
         recreate: true
