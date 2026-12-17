@@ -10,6 +10,7 @@ export * from "./CurrencyInput";
 export * from "./CurrencySelector";
 export * from "./DateRangeSelector";
 export * from "./InstitutionSelector";
+export * from "./InstrumentNameHeader";
 export * from "./InstrumentPage";
 export * from "./MonthSelector";
 export * from "./RouteError";

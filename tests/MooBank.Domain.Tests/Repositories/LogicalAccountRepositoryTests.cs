@@ -267,7 +267,7 @@ public class LogicalAccountRepositoryTests : IDisposable
         var account = CreateLogicalAccount(Guid.NewGuid(), "Update Event Test");
 
         // Act
-        account.Update("Updated", null, Controller.Manual, AccountType.Savings, true, true);
+        account.Update("Updated", null, Controller.Manual, true, true);
 
         // Assert
         Assert.Contains(account.Events, e => e is InstrumentUpdatedEvent);

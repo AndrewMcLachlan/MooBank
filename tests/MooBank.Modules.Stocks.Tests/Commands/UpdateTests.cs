@@ -51,6 +51,45 @@ public class UpdateTests
         Assert.Equal("New Name", result.Name);
     }
 
+    /// <summary>
+    /// Given a stock holding that is not shared with the family
+    /// When it is updated to be shared with the family
+    /// Then the returned model should report it as shared
+    /// </summary>
+    [Fact]
+    public async Task Handle_ShareWithFamily_ReturnsSharedStockHolding()
+    {
+        // Arrange
+        var instrumentId = Guid.NewGuid();
+        var existingHolding = TestEntities.CreateStockHolding(id: instrumentId, shareWithFamily: false);
+
+        _mocks.StockHoldingRepositoryMock
+            .Setup(r => r.Get(instrumentId, It.IsAny<IncludeSpecification>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existingHolding);
+
+        var handler = new UpdateHandler(
+            _mocks.StockHoldingRepositoryMock.Object,
+            _mocks.UnitOfWorkMock.Object,
+            _mocks.User,
+            _mocks.SecurityMock.Object,
+            _mocks.CurrencyConverterMock.Object);
+
+        var command = new Update
+        {
+            InstrumentId = instrumentId,
+            Name = "Name",
+            Description = "Description",
+            ShareWithFamily = true,
+            CurrentPrice = 200m,
+        };
+
+        // Act
+        var result = await handler.Handle(command, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(result.ShareWithFamily);
+    }
+
     [Fact]
     public async Task Handle_ValidCommand_UpdatesEntityProperties()
     {

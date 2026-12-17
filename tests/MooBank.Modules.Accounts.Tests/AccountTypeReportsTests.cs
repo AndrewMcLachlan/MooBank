@@ -59,7 +59,6 @@ public class AccountTypeReportsTests
     [InlineData(AccountType.Superannuation)]
     [InlineData(AccountType.Investment)]
     [InlineData(AccountType.Loan)]
-    [InlineData(AccountType.Broker)]
     [Trait("Category", "Unit")]
     public void For_AnyAccountType_ReturnsAtLeastOneReport(AccountType accountType)
     {

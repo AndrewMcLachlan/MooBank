@@ -1,17 +1,15 @@
 import React from "react";
 import { Button } from "@andrewmclachlan/moo-ds";
-import { useMatchRoute, useNavigate, useParams } from "@tanstack/react-router";
-import { Form, SectionForm } from "@andrewmclachlan/moo-ds";
+import { useMatchRoute, useParams } from "@tanstack/react-router";
+import { Form } from "@andrewmclachlan/moo-ds";
 import type { VirtualInstrument } from "api/types.gen";
 import { useUpdateVirtualInstrument } from "routes/accounts/-hooks/useUpdateVirtualInstrument";
 import { useVirtualInstrument } from "routes/accounts/-hooks/useVirtualInstrument";
-import { AccountPage } from "components";
+import { AccountPage, InstrumentNameHeader } from "components";
 import { RecurringTransactions } from "./RecurringTransactions";
 import { useForm } from "react-hook-form";
 
 export const ManageVirtualAccount = () => {
-
-    const navigate = useNavigate();
 
     const { id, virtualId } = useParams({ strict: false });
 
@@ -25,8 +23,6 @@ export const ManageVirtualAccount = () => {
     const handleSubmit = (data: VirtualInstrument) => {
 
         updateVirtualInstrument(id, data);
-
-        navigate({ to: `/accounts/${id}/manage/` });
     }
 
     const form = useForm({ values: account, resetOptions: { keepDirtyValues: true } });
@@ -37,17 +33,16 @@ export const ManageVirtualAccount = () => {
 
     return (
         <AccountPage title="Manage Virtual Account" breadcrumbs={breadcrumbs}>
-            <SectionForm form={form} onSubmit={handleSubmit}>
-                <Form.Group groupId="name" >
-                    <Form.Label>Name</Form.Label>
-                    <Form.Input required maxLength={50} />
-                </Form.Group>
-                <Form.Group groupId="description" >
-                    <Form.Label >Description</Form.Label>
-                    <Form.TextArea required maxLength={255} />
-                </Form.Group>
-                <Button type="submit" variant="primary">Save</Button>
-            </SectionForm>
+            <Form form={form} onSubmit={handleSubmit} className="instrument-form">
+                {account && <InstrumentNameHeader type={account.controller === "Virtual" ? "Virtual" : "Reserved Sum"} />}
+                <div className="section">
+                    <Form.Group groupId="description" >
+                        <Form.Label >Description</Form.Label>
+                        <Form.TextArea required maxLength={255} />
+                    </Form.Group>
+                    <Button type="submit" variant="primary">Save</Button>
+                </div>
+            </Form>
             { account && account.controller === "Virtual" &&
             <RecurringTransactions account={account} />
 }

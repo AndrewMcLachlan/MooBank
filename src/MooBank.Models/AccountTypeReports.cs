@@ -63,15 +63,6 @@ public static class AccountTypeReports
         ReportKind.AllTags,
     ];
 
-    private static readonly IReadOnlyList<ReportKind> _broker =
-    [
-        ReportKind.MonthlyBalances,
-        ReportKind.TagTrend,
-        ReportKind.AllTags,
-        ReportKind.TopTags,
-        ReportKind.Breakdown,
-    ];
-
     public static IReadOnlyList<ReportKind> For(AccountType accountType) => accountType switch
     {
         AccountType.Transaction => _transaction,
@@ -81,7 +72,6 @@ public static class AccountTypeReports
         AccountType.Superannuation => _superannuation,
         AccountType.Investment => _investment,
         AccountType.Loan => _loan,
-        AccountType.Broker => _broker,
         _ => _transaction,
     };
 }

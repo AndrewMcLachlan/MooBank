@@ -54,7 +54,7 @@ public class UpdateTests
         Assert.NotNull(result);
         Assert.Equal("Updated Name", result.Name);
         Assert.Equal("Updated description", result.Description);
-        Assert.Equal(AccountType.Savings, result.AccountType);
+        Assert.Equal(AccountType.Transaction, result.AccountType);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class UpdateTests
         // Assert
         Assert.Equal("Modified", existingEntity.Name);
         Assert.Equal("New description", existingEntity.Description);
-        Assert.Equal(AccountType.Credit, existingEntity.AccountType);
+        Assert.Equal(AccountType.Transaction, existingEntity.AccountType);
         Assert.Equal(Controller.Import, existingEntity.Controller);
         Assert.True(existingEntity.IncludeInBudget);
         Assert.True(existingEntity.ShareWithFamily);

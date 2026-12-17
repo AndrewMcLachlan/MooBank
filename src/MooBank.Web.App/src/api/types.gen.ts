@@ -29,7 +29,7 @@ export type Account = {
 
 export type AccountScopeMode = 'AllAccounts' | 'SelectedAccounts';
 
-export type AccountType = 'NotSet' | 'Transaction' | 'Savings' | 'Credit' | 'Mortgage' | 'Superannuation' | 'Investment' | 'Loan' | 'Broker';
+export type AccountType = 'NotSet' | 'Transaction' | 'Savings' | 'Credit' | 'Mortgage' | 'Superannuation' | 'Investment' | 'Loan';
 
 export type AccountTypeSummary = {
     utilityType: UtilityType;
