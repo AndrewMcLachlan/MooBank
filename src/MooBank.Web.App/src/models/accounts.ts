@@ -1,6 +1,6 @@
 import type { AccountType, LogicalAccount } from "api/types.gen";
 
-export const AccountTypes: AccountType[] = ["NotSet", "Transaction", "Savings", "Credit", "Mortgage", "Superannuation", "Investment", "Loan", "Broker"];
+export const AccountTypes: AccountType[] = ["NotSet", "Transaction", "Savings", "Credit", "Mortgage", "Superannuation", "Investment", "Loan"];
 
 export const emptyAccount: LogicalAccount = {
     id: "",

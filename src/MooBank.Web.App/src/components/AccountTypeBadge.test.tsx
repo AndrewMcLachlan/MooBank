@@ -11,7 +11,6 @@ describe("AccountTypeBadge", () => {
         ["Loan", "bg-pink"],
         ["Superannuation", "bg-indigo"],
         ["Investment", "bg-teal"],
-        ["Broker", "bg-purple"],
         ["Asset", "bg-amber"],
         ["Shares", "bg-cyan"],
         ["Virtual", "bg-slate"],

@@ -63,12 +63,11 @@ public class LogicalAccount : TransactionInstrument
         _institutionAccounts.Add(institutionAccount);
     }
 
-    public void Update(string name, string? description, Controller controller, AccountType accountType, bool shareWithFamily, bool includeInBudget)
+    public void Update(string name, string? description, Controller controller, bool shareWithFamily, bool includeInBudget)
     {
         Name = name;
         Description = description;
         Controller = controller;
-        AccountType = accountType;
         ShareWithFamily = shareWithFamily;
         IncludeInBudget = includeInBudget;
 

@@ -37,3 +37,133 @@
     height: 100%;
     width: 100%;
 }
+
+.add-account-dialog {
+    .modal-body {
+        padding-block: 1.5rem;
+    }
+
+    &:not(.sheet) .modal-dialog {
+        align-items: center;
+        display: flex;
+        min-height: calc(100% - 2 * var(--modal-margin));
+    }
+}
+
+.add-account-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+
+    > a {
+        width: min(12.5rem, calc(50% - 0.5rem));
+        border-radius: var(--border-radius);
+        text-decoration: none;
+    }
+
+    .link-box {
+        border-radius: var(--border-radius);
+        flex-direction: column;
+        font-size: 1.125rem;
+        gap: 0.75rem;
+        height: 100%;
+        padding: 1.25rem 1rem;
+        text-align: center;
+        transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    > a:is(:hover, :focus-visible) .link-box {
+        background-color: color-mix(in srgb, var(--tile-hue) 12%, var(--section-bg));
+        border-color: var(--tile-hue);
+    }
+
+    .link-box-img {
+        align-items: center;
+        color: var(--tile-hue);
+        display: flex;
+        height: 2.5rem;
+        justify-content: center;
+        max-height: none;
+        max-width: none;
+        width: 2.5rem;
+
+        > svg {
+            height: 2.5rem;
+            width: 2.5rem;
+        }
+
+        /* FontAwesome's solid glyphs look heavier than the outlined moo-icons at the same size. */
+        > .svg-inline--fa {
+            --fa-width: 1em;
+            font-size: 2rem;
+        }
+    }
+
+    .account-type-description {
+        color: var(--body-colour-dim);
+        display: block;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+}
+
+.add-account-group {
+    > h3 {
+        margin-bottom: 0.75rem;
+        text-align: center;
+    }
+
+    + .add-account-group {
+        margin-top: 1.5rem;
+    }
+}
+
+.instrument-name-header {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+
+    .instrument-type-icon {
+        color: var(--tile-hue);
+        display: flex;
+        flex-shrink: 0;
+
+        --fa-width: 1em;
+        font-size: 2rem;
+
+        > svg {
+            height: 1em;
+            width: 1em;
+        }
+    }
+
+    h2 {
+        min-width: 0;
+        padding: 0;
+    }
+
+    input {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--border-radius);
+        color: inherit;
+        field-sizing: content;
+        font: inherit;
+        letter-spacing: inherit;
+        max-width: 100%;
+        min-width: 8rem;
+        padding: 0.25rem 0.5rem;
+
+        &:hover {
+            border-color: var(--border-colour);
+        }
+
+        &:focus {
+            background-color: var(--body-bg);
+            border-color: var(--focus-ring-colour);
+            outline: none;
+        }
+    }
+}

@@ -40,6 +40,7 @@ public static class StockHoldingExtensions
         CurrentPrice = account.CurrentPrice,
         Quantity = account.Quantity,
         CurrentValue = account.CurrentValue,
+        ShareWithFamily = account.ShareWithFamily,
     };
 
     public static async Task<StockHolding> ToModel(this Domain.Entities.StockHolding.StockHolding account, Guid userId, ICurrencyConverter currencyConverter, CancellationToken cancellationToken = default)

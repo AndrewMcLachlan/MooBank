@@ -6515,8 +6515,7 @@
           "Mortgage",
           "Superannuation",
           "Investment",
-          "Loan",
-          "Broker"
+          "Loan"
         ]
       },
       "AccountTypeSummary": {

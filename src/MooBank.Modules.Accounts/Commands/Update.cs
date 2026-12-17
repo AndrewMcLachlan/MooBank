@@ -24,7 +24,7 @@ internal class UpdateHandler(IAuditingUnitOfWork unitOfWork, ILogicalAccountRepo
 
         var entity = await accountRepository.Get(account.Id, new AccountDetailsSpecification(), cancellationToken);
 
-        entity.Update(account.Name, account.Description, account.Controller, account.AccountType, account.ShareWithFamily, account.IncludeInBudget);
+        entity.Update(account.Name, account.Description, account.Controller, account.ShareWithFamily, account.IncludeInBudget);
         entity.SetGroup(account.GroupId, user.Id);
 
         accountRepository.Update(entity);
