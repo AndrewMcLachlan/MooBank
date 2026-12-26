@@ -17,6 +17,10 @@ public record StockTransaction
     public DateTimeOffset TransactionDate { get; set; }
 
     public TransactionType TransactionType { get; set; }
+
+    public StockTransactionKind Kind { get; set; }
+
+    public decimal? Amount { get; set; }
 }
 
 public static class StockTransactionExtensions
@@ -33,6 +37,8 @@ public static class StockTransactionExtensions
             Quantity = stockTransaction.Quantity,
             Fees = stockTransaction.Fees,
             TransactionType = stockTransaction.TransactionType,
+            Kind = stockTransaction.Kind,
+            Amount = stockTransaction.Amount,
         };
 
     public static IEnumerable<StockTransaction> ToModel(this IEnumerable<Domain.Entities.Transactions.StockTransaction> entities) =>

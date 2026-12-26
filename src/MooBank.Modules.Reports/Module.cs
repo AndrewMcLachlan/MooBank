@@ -14,6 +14,7 @@ public class Module : IModule
     {
         new Endpoints.Reports().MapGroup(endpoints).RequireAuthorization(Policies.GetInstrumentViewerPolicy("accountId"));
         new Endpoints.GroupReports().MapGroup(endpoints).RequireAuthorization(Policies.GetGroupOwnerPolicy("groupId"));
+        new Endpoints.UserReports().MapGroup(endpoints).RequireAuthorization();
 
         return endpoints;
     }

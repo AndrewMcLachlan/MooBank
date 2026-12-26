@@ -1,4 +1,14 @@
 import { useTheme } from "@andrewmclachlan/moo-ds"
+import type { InvestmentClass } from "api/types.gen";
+
+export type InvestmentClassColours = Record<InvestmentClass, string>;
+
+/*
+ * Validated together as a colour-blind-safe set in each theme. Shares and Super are under 3:1 against
+ * a light surface, so the class name must always appear in text beside its colour.
+ */
+const lightInvestmentClassColours: InvestmentClassColours = { Cash: "#257de0", Shares: "#f47230", Super: "#00b894" };
+const darkInvestmentClassColours: InvestmentClassColours = { Cash: "#338ced", Shares: "#e76624", Super: "#00a888" };
 
 export const useChartColours = () => {
 
@@ -12,6 +22,7 @@ export const useChartColours = () => {
         expensesTrend: themeName.startsWith("dark") ? "#FF7790" : "#FFAAC0",
         neutralTrend: themeName.startsWith("dark") ? "#808080" : "#b0b0b0",
         grid: themeName.startsWith("dark") ? "#333" : "#E5E5E5",
+        investmentClasses: themeName.startsWith("dark") ? darkInvestmentClassColours : lightInvestmentClassColours,
     };
 }
 

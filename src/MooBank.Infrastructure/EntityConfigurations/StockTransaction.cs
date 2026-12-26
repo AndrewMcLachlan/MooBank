@@ -11,5 +11,9 @@ internal class StockTransactionConfiguration : IEntityTypeConfiguration<StockTra
             .HasConversion(e => (int)e, e => (TransactionType)e)
             .HasDefaultValue(TransactionType.Debit)
             .HasSentinel(TransactionType.NotSet);
+
+        builder.Property(e => e.Kind)
+            .HasConversion(e => (byte)e, e => (StockTransactionKind)e)
+            .HasDefaultValue(StockTransactionKind.Trade);
     }
 }

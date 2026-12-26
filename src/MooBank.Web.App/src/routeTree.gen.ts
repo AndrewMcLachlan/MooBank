@@ -25,6 +25,7 @@ import { Route as BudgetYearRouteImport } from "./routes/budget/$year"
 import { Route as FamilyIndexRouteImport } from "./routes/family/index"
 import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
 import { Route as GroupsCreateRouteImport } from "./routes/groups/create"
+import { Route as PerformanceIndexRouteImport } from "./routes/performance/index"
 import { Route as PlanningIndexRouteImport } from "./routes/planning/index"
 import { Route as PlanningForecastRouteImport } from "./routes/planning/forecast"
 import { Route as PlanningRetirementRouteImport } from "./routes/planning/retirement"
@@ -165,6 +166,11 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
 const GroupsCreateRoute = GroupsCreateRouteImport.update({
   id: "/groups/create",
   path: "/groups/create",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerformanceIndexRoute = PerformanceIndexRouteImport.update({
+  id: "/performance/",
+  path: "/performance/",
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanningIndexRoute = PlanningIndexRouteImport.update({
@@ -516,6 +522,7 @@ export interface FileRoutesByFullPath {
   "/budget/": typeof BudgetIndexRoute
   "/family/": typeof FamilyIndexRoute
   "/groups/": typeof GroupsIndexRoute
+  "/performance/": typeof PerformanceIndexRoute
   "/planning/": typeof PlanningIndexRoute
   "/search/": typeof SearchIndexRoute
   "/settings/": typeof SettingsIndexRoute
@@ -591,6 +598,7 @@ export interface FileRoutesByTo {
   "/budget": typeof BudgetIndexRoute
   "/family": typeof FamilyIndexRoute
   "/groups": typeof GroupsIndexRoute
+  "/performance": typeof PerformanceIndexRoute
   "/planning": typeof PlanningIndexRoute
   "/search": typeof SearchIndexRoute
   "/settings": typeof SettingsIndexRoute
@@ -667,6 +675,7 @@ export interface FileRoutesById {
   "/budget/": typeof BudgetIndexRoute
   "/family/": typeof FamilyIndexRoute
   "/groups/": typeof GroupsIndexRoute
+  "/performance/": typeof PerformanceIndexRoute
   "/planning/": typeof PlanningIndexRoute
   "/search/": typeof SearchIndexRoute
   "/settings/": typeof SettingsIndexRoute
@@ -748,6 +757,7 @@ export interface FileRouteTypes {
     | "/budget/"
     | "/family/"
     | "/groups/"
+    | "/performance/"
     | "/planning/"
     | "/search/"
     | "/settings/"
@@ -823,6 +833,7 @@ export interface FileRouteTypes {
     | "/budget"
     | "/family"
     | "/groups"
+    | "/performance"
     | "/planning"
     | "/search"
     | "/settings"
@@ -898,6 +909,7 @@ export interface FileRouteTypes {
     | "/budget/"
     | "/family/"
     | "/groups/"
+    | "/performance/"
     | "/planning/"
     | "/search/"
     | "/settings/"
@@ -978,6 +990,7 @@ export interface RootRouteChildren {
   BudgetIndexRoute: typeof BudgetIndexRoute
   FamilyIndexRoute: typeof FamilyIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
+  PerformanceIndexRoute: typeof PerformanceIndexRoute
   PlanningIndexRoute: typeof PlanningIndexRoute
   SearchIndexRoute: typeof SearchIndexRoute
   TagsIndexRoute: typeof TagsIndexRoute
@@ -1104,6 +1117,13 @@ declare module "@tanstack/react-router" {
       path: "/groups/create"
       fullPath: "/groups/create"
       preLoaderRoute: typeof GroupsCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/performance/": {
+      id: "/performance/"
+      path: "/performance"
+      fullPath: "/performance/"
+      preLoaderRoute: typeof PerformanceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/planning/": {
@@ -1739,6 +1759,7 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetIndexRoute: BudgetIndexRoute,
   FamilyIndexRoute: FamilyIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
+  PerformanceIndexRoute: PerformanceIndexRoute,
   PlanningIndexRoute: PlanningIndexRoute,
   SearchIndexRoute: SearchIndexRoute,
   TagsIndexRoute: TagsIndexRoute,

@@ -2,7 +2,7 @@ using Microsoft.Azure.WebJobs;
 
 namespace Asm.MooBank.Api.Jobs;
 
-public class StockPrices(IServiceScopeFactory serviceScopeFactory)
+public class StockPrices(IServiceScopeFactory serviceScopeFactory, ILogger<StockPrices> logger)
 {
 #if DEBUG
     private const bool RunOnStartup = true;
@@ -16,5 +16,14 @@ public class StockPrices(IServiceScopeFactory serviceScopeFactory)
         using var scope = serviceScopeFactory.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<Asm.MooBank.Services.IStockPriceService>();
         await service.Update(cancellationToken);
+
+        try
+        {
+            await service.Backfill(cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Stock price backfill failed");
+        }
     }
 }

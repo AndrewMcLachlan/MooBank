@@ -4734,6 +4734,55 @@
         }
       }
     },
+    "/reports/investment-performance": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "operationId": "investment-performance-report",
+        "parameters": [
+          {
+            "name": "Period",
+            "in": "query",
+            "schema": {
+              "default": "FiveYears",
+              "$ref": "#/components/schemas/PerformancePeriod"
+            }
+          },
+          {
+            "name": "Basis",
+            "in": "query",
+            "schema": {
+              "default": "Real",
+              "$ref": "#/components/schemas/PerformanceBasis"
+            }
+          },
+          {
+            "name": "FinancialYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentPerformanceReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/retirement/plans": {
       "get": {
         "tags": [
@@ -5308,6 +5357,36 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateStockTransaction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockTransaction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stocks/{instrumentId}/transactions/{transactionId}/kind": {
+      "patch": {
+        "tags": [
+          "Transactions"
+        ],
+        "operationId": "update-stock-transaction-kind",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStockTransactionKind"
               }
             }
           },
@@ -7487,7 +7566,8 @@
           "fees",
           "description",
           "date",
-          "instrumentId"
+          "instrumentId",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -7509,6 +7589,16 @@
           "date": {
             "type": "string",
             "format": "date-time"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StockTransactionKind"
+          },
+          "amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           },
           "instrumentId": {
             "type": "string",
@@ -7663,6 +7753,27 @@
             "items": {
               "$ref": "#/components/schemas/User"
             }
+          }
+        }
+      },
+      "FinancialYearReturn": {
+        "required": [
+          "year",
+          "class",
+          "return"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "class": {
+            "$ref": "#/components/schemas/InvestmentClass"
+          },
+          "return": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -7943,6 +8054,41 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        }
+      },
+      "GrowthPoint": {
+        "required": [
+          "month",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GrowthSeries": {
+        "required": [
+          "class",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "class": {
+            "$ref": "#/components/schemas/InvestmentClass"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrowthPoint"
             }
           }
         }
@@ -8408,6 +8554,100 @@
           }
         }
       },
+      "InstrumentPerformance": {
+        "required": [
+          "id",
+          "name",
+          "class",
+          "currency",
+          "isMeasured",
+          "value",
+          "isAnnualised",
+          "interest",
+          "dividends",
+          "dividendsReinvested"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "class": {
+            "$ref": "#/components/schemas/InvestmentClass"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "isMeasured": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "netPutIn": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "gain": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "timeWeighted": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "moneyWeighted": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "isAnnualised": {
+            "type": "boolean"
+          },
+          "interest": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividends": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendsReinvested": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "InstrumentsList": {
         "required": [
           "groups",
@@ -8424,6 +8664,67 @@
           "total": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "InvestmentClass": {
+        "enum": [
+          "Cash",
+          "Shares",
+          "Super",
+          null
+        ]
+      },
+      "InvestmentPerformanceReport": {
+        "required": [
+          "availableFinancialYears",
+          "total",
+          "classes",
+          "growth",
+          "financialYears",
+          "instruments"
+        ],
+        "type": "object",
+        "properties": {
+          "cpiTo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "availableFinancialYears": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/PerformanceSummary"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PerformanceSummary"
+            }
+          },
+          "growth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrowthSeries"
+            }
+          },
+          "financialYears": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinancialYearReturn"
+            }
+          },
+          "instruments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstrumentPerformance"
+            }
           }
         }
       },
@@ -8744,6 +9045,109 @@
             "format": "double"
           },
           "assetsTaperRate": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PerformanceBasis": {
+        "enum": [
+          "Real",
+          "Nominal"
+        ]
+      },
+      "PerformancePeriod": {
+        "enum": [
+          "OneYear",
+          "ThreeYears",
+          "FiveYears",
+          "SinceFirst",
+          "FinancialYear"
+        ]
+      },
+      "PerformanceSummary": {
+        "required": [
+          "notMeasured",
+          "value",
+          "isAnnualised",
+          "interest",
+          "dividends",
+          "dividendsReinvested"
+        ],
+        "type": "object",
+        "properties": {
+          "class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InvestmentClass"
+              }
+            ]
+          },
+          "notMeasured": {
+            "type": "number",
+            "format": "double"
+          },
+          "start": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "netPutIn": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "gain": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "timeWeighted": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "moneyWeighted": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "isAnnualised": {
+            "type": "boolean"
+          },
+          "interest": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividends": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendsReinvested": {
             "type": "number",
             "format": "double"
           }
@@ -10536,7 +10940,8 @@
           "quantity",
           "fees",
           "transactionDate",
-          "transactionType"
+          "transactionType",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -10578,8 +10983,25 @@
           },
           "transactionType": {
             "$ref": "#/components/schemas/TransactionType"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StockTransactionKind"
+          },
+          "amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
+      },
+      "StockTransactionKind": {
+        "enum": [
+          "Trade",
+          "DividendReinvestment",
+          "Dividend"
+        ]
       },
       "StockValueReport": {
         "required": [
@@ -10940,7 +11362,9 @@
           "Interest",
           "EmployerContribution",
           "PersonalContribution",
-          "MortgageInterest"
+          "MortgageInterest",
+          "ContributionsTax",
+          "Insurance"
         ]
       },
       "TagPurposeAssignment": {
@@ -11625,6 +12049,27 @@
               "null",
               "string"
             ],
+            "format": "uuid"
+          }
+        }
+      },
+      "UpdateStockTransactionKind": {
+        "required": [
+          "transactionId",
+          "kind",
+          "instrumentId"
+        ],
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StockTransactionKind"
+          },
+          "instrumentId": {
+            "type": "string",
             "format": "uuid"
           }
         }

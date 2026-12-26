@@ -23,6 +23,12 @@ internal class StockTransactionsEndpoints : EndpointGroupBase
 
         builder.MapCommand<Create, StockTransaction>("/", binding: RequestBinding.Default)
             .WithNames("Create Stock Transaction")
-            .Accepts<Create>("application/json");
+            .Accepts<Create>("application/json")
+            .WithValidation<Create>();
+
+        builder.MapPatchCommand<UpdateKind, StockTransaction>("{transactionId}/kind", binding: RequestBinding.Default)
+            .WithNames("Update Stock Transaction Kind")
+            .Accepts<UpdateKind>("application/json")
+            .WithValidation<UpdateKind>();
     }
 }

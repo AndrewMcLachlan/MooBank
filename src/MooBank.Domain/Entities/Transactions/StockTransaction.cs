@@ -26,6 +26,14 @@ public partial class StockTransaction(Guid id) : KeyedEntity<Guid>(id)
 
     public TransactionType TransactionType { get; set; }
 
+    public StockTransactionKind Kind { get; set; }
+
+    [Precision(12, 4)]
+    public decimal? Amount { get; set; }
+
+    [NotMapped]
+    public int SignedQuantity => TransactionType == TransactionType.Debit ? -Math.Abs(Quantity) : Math.Abs(Quantity);
+
     [ForeignKey(nameof(AccountId))]
     [Navigation]
     public partial StockHolding.StockHolding StockHolding { get; set; }

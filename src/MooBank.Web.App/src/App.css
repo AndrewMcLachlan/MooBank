@@ -18,6 +18,7 @@
 @import "css/forecast" layer(moobank);
 @import "css/retirement" layer(moobank);
 @import "css/pension" layer(moobank);
+@import "css/performance" layer(moobank);
 @import "css/dashboard" layer(moobank);
 @import "css/visualiser" layer(moobank);
 @import "css/bills" layer(moobank);

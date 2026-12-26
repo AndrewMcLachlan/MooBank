@@ -775,6 +775,98 @@ public class GetStockValueReportTests
         }
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(-3)]
+    public async Task Handle_SaleStoredWithEitherSign_ReducesHolding(int soldQuantity)
+    {
+        // Arrange
+        var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-5));
+        var end = DateOnly.FromDateTime(DateTime.Today);
+
+        var stockHolding = TestEntities.CreateStockHolding(id: _testInstrumentId, symbol: TestSymbol);
+        var stockHoldings = CreateStockHoldingQueryable([stockHolding]);
+
+        var transactionsQueryable = CreateStockTransactionQueryable(
+        [
+            CreateStockTransaction(_testInstrumentId, quantity: 10, price: 100m, fees: 0m, DateTime.Today.AddDays(-30)),
+            CreateStockTransaction(_testInstrumentId, quantity: soldQuantity, price: 100m, fees: 0m, DateTime.Today.AddDays(-20), TransactionType.Debit),
+        ]);
+
+        var priceHistory = CreatePriceHistoryQueryable([CreatePriceHistory(start, 120m)]);
+
+        var handler = new GetStockValueReportHandler(stockHoldings, transactionsQueryable, priceHistory);
+
+        // Act
+        var result = await handler.Handle(new GetStockValueReport(_testInstrumentId, start, end), TestContext.Current.CancellationToken);
+
+        // Assert
+        // 7 shares remain at 120
+        Assert.Equal(7 * 120m, result.Points.First().Value);
+    }
+
+    /// <summary>
+    /// Given a holding with an exchange, whose symbol may be padded, and a price for the same symbol on another exchange
+    /// When the report is run
+    /// Then only the price from the holding's own exchange is used
+    /// </summary>
+    [Theory]
+    [InlineData("VAS")]
+    [InlineData("VAS  ")]
+    public async Task Handle_SymbolWithExchange_UsesPricesForThatExchange(string symbol)
+    {
+        // Arrange
+        var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-5));
+        var end = DateOnly.FromDateTime(DateTime.Today);
+
+        var stockHolding = TestEntities.CreateStockHolding(id: _testInstrumentId);
+        stockHolding.Symbol = new StockSymbol(symbol, "AU");
+
+        var transaction = CreateStockTransaction(_testInstrumentId, quantity: 10, price: 100m, fees: 0m, DateTime.Today.AddDays(-30));
+
+        var prices = CreatePriceHistoryQueryable(
+        [
+            CreatePriceHistory(start, 999m, "VAS", "US"),
+            CreatePriceHistory(start, 110m, "VAS", "AU"),
+        ]);
+
+        var handler = new GetStockValueReportHandler(CreateStockHoldingQueryable([stockHolding]), CreateStockTransactionQueryable([transaction]), prices);
+
+        // Act
+        var result = await handler.Handle(new GetStockValueReport(_testInstrumentId, start, end), TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.NotEmpty(result.Points);
+        Assert.All(result.Points, p => Assert.Equal(1100m, p.Value));
+    }
+
+    /// <summary>
+    /// Given a holding whose symbol only has prices on another exchange
+    /// When the report is run
+    /// Then those prices are not used
+    /// </summary>
+    [Fact]
+    public async Task Handle_PricesOnlyOnAnotherExchange_ReturnsNoPoints()
+    {
+        // Arrange
+        var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-5));
+        var end = DateOnly.FromDateTime(DateTime.Today);
+
+        var stockHolding = TestEntities.CreateStockHolding(id: _testInstrumentId);
+        stockHolding.Symbol = new StockSymbol("VAS", "AU");
+
+        var transaction = CreateStockTransaction(_testInstrumentId, quantity: 10, price: 100m, fees: 0m, DateTime.Today.AddDays(-30));
+        var prices = CreatePriceHistoryQueryable([CreatePriceHistory(start, 999m, "VAS", "US")]);
+
+        var handler = new GetStockValueReportHandler(CreateStockHoldingQueryable([stockHolding]), CreateStockTransactionQueryable([transaction]), prices);
+
+        // Act
+        var result = await handler.Handle(new GetStockValueReport(_testInstrumentId, start, end), TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Empty(result.Points);
+    }
+
     #region Helper Methods
 
     private static DomainStockTransaction CreateStockTransaction(
@@ -782,7 +874,8 @@ public class GetStockValueReportTests
         int quantity,
         decimal price,
         decimal fees,
-        DateTime transactionDate)
+        DateTime transactionDate,
+        TransactionType? transactionType = null)
     {
         return new DomainStockTransaction(Guid.NewGuid())
         {
@@ -791,16 +884,16 @@ public class GetStockValueReportTests
             Price = price,
             Fees = fees,
             TransactionDate = transactionDate,
-            TransactionType = TransactionType.Credit,
+            TransactionType = transactionType ?? (quantity < 0 ? TransactionType.Debit : TransactionType.Credit),
         };
     }
 
-    private static StockPriceHistory CreatePriceHistory(DateOnly date, decimal price)
+    private static StockPriceHistory CreatePriceHistory(DateOnly date, decimal price, string symbol = TestSymbol, string? exchange = null)
     {
         return new StockPriceHistory(Random.Shared.Next())
         {
-            Symbol = TestSymbol,
-            Exchange = null,
+            Symbol = symbol,
+            Exchange = exchange,
             Date = date,
             Price = price,
         };
