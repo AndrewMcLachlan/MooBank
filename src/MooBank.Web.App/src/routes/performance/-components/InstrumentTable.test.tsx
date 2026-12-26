@@ -11,7 +11,6 @@ const instrument = (over: Partial<InstrumentPerformance> = {}): InstrumentPerfor
     class: "Shares",
     currency: "AUD",
     isMeasured: true,
-    notes: [],
     start: "2021-06-30",
     end: "2026-06-30",
     value: 128900,
@@ -43,13 +42,13 @@ describe("InstrumentTable", () => {
     it("has the approved columns", () => {
         renderTable([instrument()]);
 
-        expect(screen.getAllByRole("columnheader").map(h => h.textContent)).toEqual(["Instrument", "Value", "Net put in", "Gain", "Your return", "Asset return", "Income", "To", "Notes"]);
+        expect(screen.getAllByRole("columnheader").map(h => h.textContent)).toEqual(["Instrument", "Value", "Net put in", "Gain", "Your return", "Asset return", "Income", "To"]);
     });
 
     it("shows a measured instrument's figures", () => {
         renderTable([instrument()]);
 
-        expect(cells("VAS")).toEqual(["VAS", "$128,900", "$101,200", "$27,700", "+5.6% p.a.", "+6.9% p.a.", "$1,000 (62% reinvested)", "30 Jun 2026", ""]);
+        expect(cells("VAS")).toEqual(["VAS", "$128,900", "$101,200", "$27,700", "+5.6% p.a.", "+6.9% p.a.", "$1,000 (62% reinvested)", "30 Jun 2026"]);
     });
 
     it("heads each group with its class figures", () => {
@@ -68,16 +67,16 @@ describe("InstrumentTable", () => {
         expect(cells("Retirement")[6]).toBe("-");
     });
 
-    it("shows every note", () => {
-        renderTable([instrument({ notes: ["Since Mar 2022", "DRP on"] })]);
+    it("greys out only the instruments that can't be measured", () => {
+        renderTable([instrument(), instrument({ id: "2", name: "Unlisted", isMeasured: false, start: null, end: null })]);
 
-        expect(screen.getByText("Since Mar 2022")).toBeInTheDocument();
-        expect(screen.getByText("DRP on")).toBeInTheDocument();
+        expect(screen.getByRole("row", { name: /^Unlisted/ })).toHaveClass("performance-unmeasured");
+        expect(screen.getByRole("row", { name: /^VAS/ })).not.toHaveClass("performance-unmeasured");
     });
 
     it("shows a value-only instrument in its own currency, with dashes for the rest", () => {
-        renderTable([instrument({ name: "London Saver", class: "Cash", currency: "GBP", isMeasured: false, start: null, end: null, value: 5000, netPutIn: null, gain: null, timeWeighted: null, moneyWeighted: null, isAnnualised: false, dividends: 0, dividendsReinvested: 0, notes: ["Held in GBP"] })]);
+        renderTable([instrument({ name: "London Saver", class: "Cash", currency: "GBP", isMeasured: false, start: null, end: null, value: 5000, netPutIn: null, gain: null, timeWeighted: null, moneyWeighted: null, isAnnualised: false, dividends: 0, dividendsReinvested: 0 })]);
 
-        expect(cells("London Saver")).toEqual(["London Saver", "£5,000", "-", "-", "-", "-", "-", "-", "Held in GBP"]);
+        expect(cells("London Saver")).toEqual(["London Saver", "£5,000", "-", "-", "-", "-", "-", "-"]);
     });
 });

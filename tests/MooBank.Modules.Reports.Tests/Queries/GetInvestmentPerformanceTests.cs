@@ -28,9 +28,6 @@ public class GetInvestmentPerformanceTests
     private const int BonusInterestTag = 2;
     private const int ContributionTag = 3;
 
-    private const string NoRateNote = "No exchange rate available.";
-    private const string NoInflationNote = "Inflation data doesn't go back to the start of this period.";
-
     private static readonly DateOnly _jun2025 = new(2025, 6, 30);
     private static readonly DateOnly _jun2026 = new(2026, 6, 30);
     private static readonly DateOnly _nov2026 = new(2026, 11, 30);
@@ -261,7 +258,6 @@ public class GetInvestmentPerformanceTests
         Assert.Equal(Date(expected), result.Instruments.Single().Start);
         Assert.Equal(_jun2026, result.Classes.Single().End);
         Assert.True(result.Total.IsAnnualised);
-        Assert.Empty(result.Instruments.Single().Notes);
     }
 
     /// <summary>
@@ -283,7 +279,7 @@ public class GetInvestmentPerformanceTests
     /// <summary>
     /// Given an account opened inside the period
     /// When the report is requested
-    /// Then it uses its own start, and says so.
+    /// Then it uses its own start.
     /// </summary>
     [Fact]
     public async Task Handle_OpenedInsideThePeriod_UsesItsOwnStart()
@@ -294,7 +290,6 @@ public class GetInvestmentPerformanceTests
         var instrument = (await Handle(Nominal(PerformancePeriod.FiveYears))).Instruments.Single(i => i.Name == "New");
 
         Assert.Equal(new DateOnly(2022, 2, 28), instrument.Start);
-        Assert.Equal(["Since Mar 2022"], instrument.Notes);
     }
 
     /// <summary>
@@ -320,7 +315,6 @@ public class GetInvestmentPerformanceTests
 
         var during = result.Instruments.Single(i => i.Name == "During");
         Assert.Equal((new DateOnly(2021, 11, 30), new DateOnly(2023, 3, 31)), (during.Start, during.End));
-        Assert.Empty(during.Notes);
     }
 
     /// <summary>
@@ -440,10 +434,10 @@ public class GetInvestmentPerformanceTests
     /// <summary>
     /// Given a pound account with no exchange rate
     /// When the report is requested
-    /// Then its value isn't in what wasn't measured, and it says why.
+    /// Then its value isn't in what wasn't measured.
     /// </summary>
     [Fact]
-    public async Task Handle_NoExchangeRate_LeavesTheAmountOutWithANote()
+    public async Task Handle_NoExchangeRate_LeavesTheAmountOut()
     {
         AddTransaction(AddAccount(AccountType.Savings, "Pounds", currency: "GBP"), new(2024, 7, 1), 100m);
 
@@ -451,7 +445,6 @@ public class GetInvestmentPerformanceTests
 
         Assert.Equal(0m, result.Classes.Single().NotMeasured);
         Assert.Equal(100m, result.Instruments.Single().Value);
-        Assert.Equal(NoRateNote, result.Instruments.Single().Notes[^1]);
     }
 
     /// <summary>
@@ -611,7 +604,7 @@ public class GetInvestmentPerformanceTests
     /// <summary>
     /// Given inflation data that starts after the account does
     /// When the report since the start is requested
-    /// Then real returns are unavailable, with a note, and nominal ones aren't affected.
+    /// Then real returns are unavailable, and nominal ones aren't affected.
     /// </summary>
     [Fact]
     public async Task Handle_InflationStartsLate_HasNoRealReturns()
@@ -624,12 +617,10 @@ public class GetInvestmentPerformanceTests
 
         Assert.Null(real.Classes.Single().TimeWeighted);
         Assert.Equal(1360m, real.Classes.Single().Value);
-        Assert.Equal([NoInflationNote], real.Instruments.Single().Notes);
         Assert.Empty(real.Growth);
         Assert.Equal([2026], real.FinancialYears.Select(y => y.Year));
 
         Assert.NotNull(nominal.Classes.Single().TimeWeighted);
-        Assert.Empty(nominal.Instruments.Single().Notes);
         Assert.Equal([2024, 2025, 2026], nominal.FinancialYears.Select(y => y.Year));
     }
 

@@ -22,14 +22,6 @@ internal sealed record SplitRow(decimal Amount, IReadOnlyCollection<int> TagIds)
 /// </summary>
 internal static class AccountSeriesBuilder
 {
-    private const decimal LargeTransactionShare = 0.25m;
-
-    private const string NoInterestTagNote = "Set an interest tag on this account to measure its return.";
-    private const string HandKeptNote = "Balance is updated by hand, so contributions can't be separated from earnings.";
-    private const string NoFinancialYearNote = "There isn't a full financial year of data yet.";
-    private const string NoDeductionTagsNote = "Contributions tax and insurance count against the return until their tags are set.";
-    private const string LargeTransactionNote = "A large untagged transaction counts as a return. If it was a rollover or withdrawal, tag it as a contribution.";
-
     /// <param name="account">The account.</param>
     /// <param name="balances">The account's month-end balances.</param>
     /// <param name="transactions">All of the account's transactions.</param>
@@ -41,26 +33,26 @@ internal static class AccountSeriesBuilder
         var isSuper = account.AccountType == AccountType.Superannuation;
         var closedMonth = account.ClosedDate?.ToEndOfMonth();
 
-        InstrumentPerformanceSeries valueOnly = new(account.Id, account.Name, isSuper ? InvestmentClass.Super : InvestmentClass.Cash, account.Currency, closedMonth is null ? account.Balance : 0, closedMonth is null && account.Balance != 0, null, null, [], []);
+        InstrumentPerformanceSeries valueOnly = new(account.Id, account.Name, isSuper ? InvestmentClass.Super : InvestmentClass.Cash, account.Currency, closedMonth is null ? account.Balance : 0, closedMonth is null && account.Balance != 0, null, null, []);
 
-        if (account.Currency != userCurrency) return valueOnly with { Notes = [InstrumentPerformanceSeries.ForeignCurrencyNote(account.Currency)] };
+        if (account.Currency != userCurrency) return valueOnly;
 
         var interestTags = TagsFor(tagIds, TagPurpose.Interest);
         var contributionTags = TagsFor(tagIds, TagPurpose.EmployerContribution, TagPurpose.PersonalContribution);
         var superFlowTags = TagsFor(tagIds, TagPurpose.EmployerContribution, TagPurpose.PersonalContribution, TagPurpose.ContributionsTax, TagPurpose.Insurance);
 
-        if (!isSuper && interestTags.Count == 0) return valueOnly with { Notes = [NoInterestTagNote] };
-        if (isSuper && contributionTags.Count == 0 && !transactions.Any(t => t.HasImportDetails)) return valueOnly with { Notes = [HandKeptNote] };
+        if (!isSuper && interestTags.Count == 0) return valueOnly;
+        if (isSuper && contributionTags.Count == 0 && !transactions.Any(t => t.HasImportDetails)) return valueOnly;
 
         var rows = transactions
             .Where(t => closedMonth is null || t.Date <= closedMonth)
             .OrderBy(t => t.Date)
-            .Select(t => (t.Date, t.Amount, Flow: isSuper ? SuperFlow(t, superFlowTags) : SavingsFlow(t, interestTags), Untagged: t.Splits.Where(s => s.TagIds.Count == 0).Sum(s => Math.Abs(s.Amount))))
+            .Select(t => (t.Date, t.Amount, Flow: isSuper ? SuperFlow(t, superFlowTags) : SavingsFlow(t, interestTags)))
             .ToList();
 
         var returnDates = rows.Where(r => r.Flow != r.Amount).Select(r => r.Date).ToList();
 
-        if (isSuper && returnDates.Count == 0) return valueOnly with { Notes = [HandKeptNote] };
+        if (isSuper && returnDates.Count == 0) return valueOnly;
 
         var monthlyBalances = balances.OrderBy(b => b.PeriodEnd).ToList();
 
@@ -77,7 +69,7 @@ internal static class AccountSeriesBuilder
 
         if (end is null || monthlyBalances.Count == 0 || end < monthlyBalances[0].PeriodEnd)
         {
-            return valueOnly with { Notes = [isSuper ? NoFinancialYearNote : InstrumentPerformanceSeries.NoCompleteMonthNote] };
+            return valueOnly;
         }
 
         List<CashFlow> flows = [.. rows.Where(r => r.Flow != 0).Select(r => new CashFlow(r.Date, r.Flow))];
@@ -87,20 +79,11 @@ internal static class AccountSeriesBuilder
         // Must run past End: super emptied but left open ends on a 30 June, but still counts in its class until it was emptied.
         var valuations = InstrumentPerformanceSeries.MonthEnds(monthlyBalances[0].PeriodEnd, lastCompleteMonth).ToDictionary(m => m, m => m >= closedMonth ? 0 : BalanceAt(m));
 
-        List<string> notes = [];
-
-        if (isSuper)
-        {
-            if (TagsFor(tagIds, TagPurpose.ContributionsTax).Count == 0 || TagsFor(tagIds, TagPurpose.Insurance).Count == 0) notes.Add(NoDeductionTagsNote);
-            if (rows.Any(r => r.Flow != r.Amount && IsLarge(r.Untagged, BalanceAt(r.Date.AddDays(-r.Date.Day))))) notes.Add(LargeTransactionNote);
-        }
-
         return valueOnly with
         {
             Series = new(valuations, flows),
             End = end,
             Income = isSuper ? [] : [.. rows.Where(r => r.Amount > 0 && r.Flow != r.Amount).Select(r => new IncomeItem(r.Date, r.Amount - r.Flow, false))],
-            Notes = notes,
         };
     }
 
@@ -109,8 +92,6 @@ internal static class AccountSeriesBuilder
 
     private static decimal SuperFlow(AccountTransactionRow transaction, HashSet<int> flowTags) =>
         IsAdjustment(transaction) || transaction.SubType == TransactionSubType.Transfer || transaction.HasImportDetails ? transaction.Amount : TaggedAmount(transaction, flowTags);
-
-    private static bool IsLarge(decimal amount, decimal previousBalance) => previousBalance > 0 && amount > previousBalance * LargeTransactionShare;
 
     private static bool IsAdjustment(AccountTransactionRow transaction) => transaction.SubType is TransactionSubType.OpeningBalance or TransactionSubType.BalanceAdjustment;
 

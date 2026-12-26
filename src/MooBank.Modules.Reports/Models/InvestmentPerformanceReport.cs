@@ -102,8 +102,6 @@ public record InstrumentPerformance : PerformanceFigures
     /// Whether a return can be measured. If not, <see cref="PerformanceFigures.Value"/> is the current value and there are no other figures.
     /// </summary>
     public required bool IsMeasured { get; init; }
-
-    public required IReadOnlyList<string> Notes { get; init; }
 }
 
 public record GrowthSeries

@@ -11,14 +11,10 @@
     }
 }
 
-.performance-cpi,
-.performance-note {
-    font-size: 0.8125rem;
-    color: var(--secondary-colour);
-}
-
 .performance-note {
     margin: 0;
+    font-size: 0.8125rem;
+    color: var(--secondary-colour);
 }
 
 .performance-empty {
@@ -118,14 +114,12 @@
         font-weight: 600;
     }
 
-    .performance-instrument {
-        padding-inline-start: 1.5rem;
+    .performance-unmeasured td {
+        color: var(--body-colour-dim);
     }
 
-    .performance-notes {
-        min-inline-size: 12rem;
-        font-size: 0.8125rem;
-        color: var(--secondary-colour);
+    .performance-instrument {
+        padding-inline-start: 1.5rem;
     }
 }
 

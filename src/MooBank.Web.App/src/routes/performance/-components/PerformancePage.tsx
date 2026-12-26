@@ -18,7 +18,7 @@ export const PerformancePage: React.FC<PerformancePageProps> = ({ search, onSear
 
     return (
         <Page title="Investment Performance" breadcrumbs={[{ text: "Performance", route: "/performance" }]}>
-            <PerformanceFilters search={search} financialYear={financialYear} cpiTo={report?.cpiTo} latestReport={latestReport} onChange={onSearchChange} />
+            <PerformanceFilters search={search} financialYear={financialYear} latestReport={latestReport} onChange={onSearchChange} />
             {isError
                 ? <Section className="performance-error">
                     <WidgetError message="Unable to load investment performance" />

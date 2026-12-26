@@ -1,4 +1,3 @@
-using System.Globalization;
 using Asm.MooBank.Domain.Entities.ReferenceData;
 using Asm.MooBank.Domain.Entities.StockHolding;
 using Asm.MooBank.Domain.Entities.Transactions;
@@ -11,11 +10,6 @@ namespace Asm.MooBank.Modules.Reports.Services;
 /// </summary>
 internal static class ShareSeriesBuilder
 {
-    private const decimal LargePriceMove = 0.4m;
-
-    private const string NoPricesNote = "No price history is available for this holding.";
-    private const string LargePriceMoveNote = "Price moved more than 40% in a month. Check for an unrecorded share split.";
-
     /// <param name="holding">The holding, with its transactions.</param>
     /// <param name="prices">Unadjusted prices for the holding's symbol, in any order.</param>
     /// <param name="userCurrency">The user's currency.</param>
@@ -47,15 +41,13 @@ internal static class ShareSeriesBuilder
             .OrderBy(t => t.Date)
             .ToList();
 
-        InstrumentPerformanceSeries valueOnly = new(holding.Id, holding.Name, InvestmentClass.Shares, holding.Currency, closedMonth is null ? holding.CurrentValue : 0, closedMonth is null && remaining != 0, null, null, [], []);
+        InstrumentPerformanceSeries valueOnly = new(holding.Id, holding.Name, InvestmentClass.Shares, holding.Currency, closedMonth is null ? holding.CurrentValue : 0, closedMonth is null && remaining != 0, null, null, []);
 
-        if (holding.Currency != userCurrency) return valueOnly with { Notes = [InstrumentPerformanceSeries.ForeignCurrencyNote(holding.Currency)] };
+        if (holding.Currency != userCurrency) return valueOnly;
 
         var priceHistory = prices.Where(p => holding.ClosedDate is null || p.Date <= holding.ClosedDate).OrderBy(p => p.Date).ToList();
 
-        if (priceHistory.Count == 0) return valueOnly with { Notes = [NoPricesNote] };
-
-        if (quantityChanges.Count == 0) return valueOnly with { Notes = [InstrumentPerformanceSeries.NoCompleteMonthNote] };
+        if (priceHistory.Count == 0 || quantityChanges.Count == 0) return valueOnly;
 
         var firstHeld = quantityChanges[0].Date.ToEndOfMonth();
         var firstPriced = priceHistory[0].Date.ToEndOfMonth();
@@ -66,36 +58,25 @@ internal static class ShareSeriesBuilder
 
         if (end > lastCompleteMonth) end = lastCompleteMonth;
 
-        if (first > lastCompleteMonth) return valueOnly with { Notes = [InstrumentPerformanceSeries.NoCompleteMonthNote] };
-        if (end < first) return valueOnly with { Notes = [NoPricesNote] };
+        if (end < first) return valueOnly;
 
         decimal PriceAt(DateOnly date) => priceHistory.LastOrDefault(p => p.Date <= date)?.Price ?? 0;
 
-        bool HasUnexplainedMove(DateOnly from, DateOnly to) => QuantityAt(from) != 0 && QuantityAt(from) == QuantityAt(to) && IsLargeMove(PriceAt(from), PriceAt(to));
-
         var valuations = InstrumentPerformanceSeries.MonthEnds(first, end).ToDictionary(m => m, m => m >= closedMonth ? 0 : QuantityAt(m) * PriceAt(m));
 
-        if (pricesStartLate && valuations.Values.All(v => v == 0)) return valueOnly with { Notes = [NoPricesNote] };
+        if (pricesStartLate && valuations.Values.All(v => v == 0)) return valueOnly;
 
         List<CashFlow> flows = [.. transactions.Select(t => new CashFlow(t.Date, FlowOf(t.Transaction))).Where(f => f.Amount != 0)];
-        List<string> notes = [];
 
-        if (pricesStartLate)
-        {
-            flows = [new(first, valuations[first]), .. flows.Where(f => f.Date > first)];
-            notes.Add($"Measured from {first.ToString("MMM yyyy", CultureInfo.InvariantCulture)}, when price history starts.");
-        }
+        if (pricesStartLate) flows = [new(first, valuations[first]), .. flows.Where(f => f.Date > first)];
 
         if (holding.ClosedDate is DateOnly closedDate && remaining != 0) flows.Add(new(closedDate, -remaining * PriceAt(closedDate)));
-
-        if (valuations.Keys.Where(m => m < end).Any(m => HasUnexplainedMove(m, m.AddDays(1).ToEndOfMonth()))) notes.Add(LargePriceMoveNote);
 
         return valueOnly with
         {
             Series = new(valuations, flows),
             End = end,
             Income = [.. transactions.Select(t => new IncomeItem(t.Date, IncomeOf(t.Transaction), t.Transaction.Kind == StockTransactionKind.DividendReinvestment)).Where(i => i.Amount != 0)],
-            Notes = notes,
         };
     }
 
@@ -112,6 +93,4 @@ internal static class ShareSeriesBuilder
         StockTransactionKind.Dividend => transaction.Amount ?? 0,
         _ => 0,
     };
-
-    private static bool IsLargeMove(decimal from, decimal to) => from != 0 && Math.Abs(to / from - 1) > LargePriceMove;
 }

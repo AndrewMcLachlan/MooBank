@@ -16,7 +16,7 @@ export const PerformanceTiles: React.FC<PerformanceTilesProps> = ({ classes, tot
             {investmentClasses.map(c =>
                 <PerformanceTile key={c} name={c} colour={colours[c]} summary={classes.find(s => s.class === c)} basis={basis} currencyCode={currencyCode} />
             )}
-            <PerformanceTile name="All investments" colour="var(--secondary-colour)" summary={total} basis={basis} currencyCode={currencyCode} />
+            <PerformanceTile name="All investments" colour="var(--muted-colour)" summary={total} basis={basis} currencyCode={currencyCode} />
         </div>
     );
 };

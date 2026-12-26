@@ -20,14 +20,6 @@ public class AccountSeriesBuilderTests
     private const int InsuranceTag = 5;
     private const int OtherTag = 99;
 
-    private const string ForeignNote = "Held in GBP. Returns aren't calculated for foreign currencies.";
-    private const string NoInterestTagNote = "Set an interest tag on this account to measure its return.";
-    private const string HandKeptNote = "Balance is updated by hand, so contributions can't be separated from earnings.";
-    private const string DeductionsNote = "Contributions tax and insurance count against the return until their tags are set.";
-    private const string LargeTransactionNote = "A large untagged transaction counts as a return. If it was a rollover or withdrawal, tag it as a contribution.";
-    private const string NoFinancialYearNote = "There isn't a full financial year of data yet.";
-    private const string NoCompleteMonthNote = "There isn't a complete month of data yet.";
-
     private static readonly DateOnly _lastCompleteMonth = new(2026, 11, 30);
 
     private static readonly Dictionary<TagPurpose, IReadOnlySet<int>> _savingsTags = new() { [TagPurpose.Interest] = new HashSet<int> { InterestTag } };
@@ -56,7 +48,6 @@ public class AccountSeriesBuilderTests
         Assert.Equal(InvestmentClass.Cash, result.Class);
         Assert.Equal([new CashFlow(new(2025, 1, 5), 500m), new CashFlow(new(2025, 1, 20), -200m)], result.Series!.Flows);
         Assert.Equal([new IncomeItem(new(2025, 1, 31), 10m, false)], result.Income);
-        Assert.Empty(result.Notes);
     }
 
     /// <summary>
@@ -116,7 +107,7 @@ public class AccountSeriesBuilderTests
     {
         var result = BuildSavings(hasTransaction ? [Row(new(2026, 12, 5), 500m)] : []);
 
-        AssertValueOnly(NoCompleteMonthNote, result);
+        AssertValueOnly(result);
     }
 
     #endregion
@@ -164,7 +155,6 @@ public class AccountSeriesBuilderTests
             [new CashFlow(new(2025, 6, 1), 1000m), new CashFlow(new(2025, 6, 2), 200m), new CashFlow(new(2025, 6, 3), -150m), new CashFlow(new(2025, 6, 4), -20m)],
             result.Series!.Flows);
         Assert.Empty(result.Income);
-        Assert.Empty(result.Notes);
     }
 
     /// <summary>
@@ -202,20 +192,19 @@ public class AccountSeriesBuilderTests
     /// <summary>
     /// Given a super account missing its contributions tax tag, insurance tag or both
     /// When its series is built
-    /// Then it is measured, with a note.
+    /// Then it is measured.
     /// </summary>
     [Theory]
     [InlineData(TagPurpose.ContributionsTax)]
     [InlineData(TagPurpose.Insurance)]
     [InlineData(TagPurpose.ContributionsTax, TagPurpose.Insurance)]
-    public void Build_SuperWithoutDeductionTags_IsMeasuredWithNote(params TagPurpose[] missing)
+    public void Build_SuperWithoutDeductionTags_IsMeasured(params TagPurpose[] missing)
     {
         var tags = _superTags.Where(t => !missing.Contains(t.Key)).ToDictionary();
 
         var result = BuildSuper([Row(new(2025, 6, 1), 1000m, EmployerTag), Row(new(2025, 6, 30), 80m)], tags);
 
         Assert.True(result.IsMeasured);
-        Assert.Equal([DeductionsNote], result.Notes);
     }
 
     /// <summary>
@@ -232,7 +221,6 @@ public class AccountSeriesBuilderTests
 
         Assert.Equal(0.1, result.TimeWeighted!.Value, 8);
         Assert.Equal(100m, result.Gain);
-        Assert.Empty(super.Notes);
     }
 
     /// <summary>
@@ -261,39 +249,6 @@ public class AccountSeriesBuilderTests
         var result = BuildSuper([Row(new(2025, 5, 1), 1000m, EmployerTag), Row(new(2025, 6, 10), -900m, tagId), Row(new(2025, 6, 30), 80m)]);
 
         Assert.Equal([new CashFlow(new(2025, 5, 1), 1000m), new CashFlow(new(2025, 6, 10), -900m)], result.Series!.Flows);
-        Assert.Empty(result.Notes);
-    }
-
-    /// <summary>
-    /// Given untagged transactions of some share of the balance at the previous month-end
-    /// When the series is built
-    /// Then they count as return, with one note if any is more than 25% of it.
-    /// </summary>
-    [Theory]
-    [InlineData(300, true)]
-    [InlineData(-300, true)]
-    [InlineData(250, false)]
-    [InlineData(100, false)]
-    public void Build_SuperUntaggedTransaction_HasOneNoteWhenLarge(int amount, bool expected)
-    {
-        var result = BuildSuper([Row(new(2025, 5, 1), 1000m, EmployerTag), Row(new(2025, 6, 10), amount), Row(new(2025, 6, 30), amount)]);
-
-        Assert.Equal([new CashFlow(new(2025, 5, 1), 1000m)], result.Series!.Flows);
-        Assert.Equal(expected ? [LargeTransactionNote] : [], result.Notes);
-    }
-
-    /// <summary>
-    /// Given a year's earnings of more than 25% of the balance, tagged as something other than a contribution
-    /// When the series is built
-    /// Then they count as return without a note.
-    /// </summary>
-    [Fact]
-    public void Build_SuperLargeTaggedReturn_HasNoNote()
-    {
-        var result = BuildSuper([Row(new(2025, 5, 1), 1000m, EmployerTag), Row(new(2025, 6, 30), 300m, OtherTag)]);
-
-        Assert.Equal([new CashFlow(new(2025, 5, 1), 1000m)], result.Series!.Flows);
-        Assert.Empty(result.Notes);
     }
 
     /// <summary>
@@ -306,7 +261,7 @@ public class AccountSeriesBuilderTests
     {
         var result = BuildSuper([Row(new(2025, 6, 1), 1000m, EmployerTag), Row(new(2025, 6, 30), 80m)], []);
 
-        AssertValueOnly(HandKeptNote, result);
+        AssertValueOnly(result);
     }
 
     /// <summary>
@@ -324,7 +279,6 @@ public class AccountSeriesBuilderTests
         Assert.True(result.IsMeasured);
         Assert.Equal(new DateOnly(2025, 6, 30), result.End);
         Assert.Equal([new CashFlow(new(2025, 6, 1), 1000m)], result.Series!.Flows);
-        Assert.Equal(tagged ? [] : [DeductionsNote], result.Notes);
     }
 
     /// <summary>
@@ -337,7 +291,7 @@ public class AccountSeriesBuilderTests
     {
         var result = BuildSuper([Row(new(2025, 6, 1), 1000m, EmployerTag), new(new(2025, 6, 30), 80m, TransactionSubType.BalanceAdjustment, [new(80m, [])])]);
 
-        AssertValueOnly(HandKeptNote, result);
+        AssertValueOnly(result);
     }
 
     /// <summary>
@@ -350,7 +304,7 @@ public class AccountSeriesBuilderTests
     {
         var result = BuildSuper([Row(new(2025, 8, 1), 1000m, EmployerTag), Row(new(2025, 9, 1), -5m)]);
 
-        AssertValueOnly(NoFinancialYearNote, result);
+        AssertValueOnly(result);
     }
 
     /// <summary>
@@ -532,7 +486,7 @@ public class AccountSeriesBuilderTests
 
         var result = AccountSeriesBuilder.Build(account, [], [], new Dictionary<TagPurpose, IReadOnlySet<int>>(), "AUD", _lastCompleteMonth);
 
-        AssertValueOnly(ForeignNote, result);
+        AssertValueOnly(result);
         Assert.Equal("GBP", result.Currency);
         Assert.Equal(500m, result.CurrentValue);
     }
@@ -545,7 +499,7 @@ public class AccountSeriesBuilderTests
     [Fact]
     public void Build_SavingsWithoutInterestTag_IsValueOnly()
     {
-        AssertValueOnly(NoInterestTagNote, BuildSavings([Row(new(2025, 1, 5), 500m)], tags: []));
+        AssertValueOnly(BuildSavings([Row(new(2025, 1, 5), 500m)], tags: []));
     }
 
     #endregion
@@ -606,11 +560,10 @@ public class AccountSeriesBuilderTests
 
     private static DateOnly Date(string value) => DateOnly.ParseExact(value, "yyyy-MM-dd");
 
-    private static void AssertValueOnly(string note, InstrumentPerformanceSeries result)
+    private static void AssertValueOnly(InstrumentPerformanceSeries result)
     {
         Assert.False(result.IsMeasured);
         Assert.Null(result.End);
         Assert.Empty(result.Income);
-        Assert.Equal([note], result.Notes);
     }
 }

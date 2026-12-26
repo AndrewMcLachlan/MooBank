@@ -1,5 +1,4 @@
 #nullable enable
-using System.Globalization;
 using Asm.MooBank.Domain.Entities.ReferenceData;
 using Asm.MooBank.Domain.Entities.StockHolding;
 using Asm.MooBank.Domain.Entities.Transactions;
@@ -14,11 +13,6 @@ namespace Asm.MooBank.Modules.Reports.Tests.Services;
 [Trait("Category", "Unit")]
 public class ShareSeriesBuilderTests
 {
-    private const string ForeignNote = "Held in GBP. Returns aren't calculated for foreign currencies.";
-    private const string NoPricesNote = "No price history is available for this holding.";
-    private const string LatePricesNote = "Measured from Mar 2022, when price history starts.";
-    private const string SplitNote = "Price moved more than 40% in a month. Check for an unrecorded share split.";
-    private const string NoCompleteMonthNote = "There isn't a complete month of data yet.";
 
     private static readonly DateOnly _jan = new(2025, 1, 31);
     private static readonly DateOnly _feb = new(2025, 2, 28);
@@ -44,7 +38,6 @@ public class ShareSeriesBuilderTests
         Assert.Equal(550m, result.Series.ValueAt(_jan));
         Assert.Equal(360m, result.Series.ValueAt(_feb));
         Assert.Empty(result.Income);
-        Assert.Empty(result.Notes);
     }
 
     /// <summary>
@@ -118,28 +111,17 @@ public class ShareSeriesBuilderTests
     /// <summary>
     /// Given shares held before their price history starts
     /// When the series is built
-    /// Then it starts with the first priced month-end, and says so whatever the server's culture.
+    /// Then it starts with the first priced month-end.
     /// </summary>
     [Fact]
     public void Build_PricesStartLate_MeasuresFromFirstPrice()
     {
-        var culture = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        var result = Build([Buy(new(2020, 1, 10), 10, 50m), Buy(new(2022, 3, 5), 5, 60m), Buy(new(2022, 4, 5), 1, 70m)], [(new(2022, 3, 10), 70m), (new(2022, 4, 30), 71m)]);
 
-        try
-        {
-            var result = Build([Buy(new(2020, 1, 10), 10, 50m), Buy(new(2022, 3, 5), 5, 60m), Buy(new(2022, 4, 5), 1, 70m)], [(new(2022, 3, 10), 70m), (new(2022, 4, 30), 71m)]);
-
-            DateOnly march = new(2022, 3, 31);
-            Assert.Equal(march, result.Series!.FirstValuation);
-            Assert.Equal(1050m, result.Series.ValueAt(march));
-            Assert.Equal([new CashFlow(march, 1050m), new CashFlow(new(2022, 4, 5), 70m)], result.Series.Flows);
-            Assert.Equal([LatePricesNote], result.Notes);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = culture;
-        }
+        DateOnly march = new(2022, 3, 31);
+        Assert.Equal(march, result.Series!.FirstValuation);
+        Assert.Equal(1050m, result.Series.ValueAt(march));
+        Assert.Equal([new CashFlow(march, 1050m), new CashFlow(new(2022, 4, 5), 70m)], result.Series.Flows);
     }
 
     /// <summary>
@@ -153,50 +135,6 @@ public class ShareSeriesBuilderTests
         var result = Build([Buy(new(2022, 3, 5), 10, 50m)], [(new(2022, 3, 10), 70m)]);
 
         Assert.Equal([new CashFlow(new(2022, 3, 5), 500m)], result.Series!.Flows);
-        Assert.Empty(result.Notes);
-    }
-
-    /// <summary>
-    /// Given a price that moves between month-ends
-    /// When the series is built
-    /// Then a move of more than 40% has a note.
-    /// </summary>
-    [Theory]
-    [InlineData(141, true)]
-    [InlineData(140, false)]
-    [InlineData(60, false)]
-    [InlineData(59, true)]
-    public void Build_PriceJump_HasNote(int price, bool expected)
-    {
-        var result = Build([Buy(new(2025, 1, 10), 10, 100m)], [(_jan, 100m), (_feb, price)]);
-
-        Assert.Equal(expected ? [SplitNote] : [], result.Notes);
-    }
-
-    /// <summary>
-    /// Given a price that halves in a split, with the extra shares recorded
-    /// When the series is built
-    /// Then there is no note.
-    /// </summary>
-    [Fact]
-    public void Build_RecordedSplit_HasNoNote()
-    {
-        var result = Build([Buy(new(2025, 1, 10), 10, 100m), Buy(new(2025, 2, 10), 10, 0m)], [(_jan, 100m), (_feb, 50m)]);
-
-        Assert.Empty(result.Notes);
-    }
-
-    /// <summary>
-    /// Given a price that jumped before the shares were bought
-    /// When the series is built
-    /// Then there is no note.
-    /// </summary>
-    [Fact]
-    public void Build_PriceJumpBeforePurchase_HasNoNote()
-    {
-        var result = Build([Buy(new(2025, 2, 10), 10, 200m)], [(_jan, 100m), (_feb, 200m), (_mar, 200m)]);
-
-        Assert.Empty(result.Notes);
     }
 
     #endregion
@@ -322,7 +260,7 @@ public class ShareSeriesBuilderTests
     {
         var result = Build([Buy(new(2025, 1, 10), 10, 50m)], []);
 
-        AssertValueOnly(NoPricesNote, result);
+        AssertValueOnly(result);
         Assert.True(result.IsOpen);
         Assert.Equal(1234m, result.CurrentValue);
     }
@@ -339,7 +277,7 @@ public class ShareSeriesBuilderTests
     {
         var result = Build([Buy(new(2025, 1, 10), 10, 50m), Sell(new(2025, soldMonth, 20), 10, 55m)], [(new(2025, 3, 5), 56m)]);
 
-        AssertValueOnly(NoPricesNote, result);
+        AssertValueOnly(result);
         Assert.False(result.IsOpen);
     }
 
@@ -353,7 +291,7 @@ public class ShareSeriesBuilderTests
     {
         var result = Build([Buy(new(2025, 1, 10), 10, 50m), Sell(new(2025, 2, 20), 10, 55m), Dividend(new(2025, 4, 10), 20m)], [(new(2025, 3, 5), 56m)]);
 
-        AssertValueOnly(NoPricesNote, result);
+        AssertValueOnly(result);
     }
 
     /// <summary>
@@ -364,7 +302,7 @@ public class ShareSeriesBuilderTests
     [Fact]
     public void Build_ForeignCurrency_IsValueOnly()
     {
-        AssertValueOnly(ForeignNote, Build([Buy(new(2025, 1, 10), 10, 50m)], [], currency: "GBP"));
+        AssertValueOnly(Build([Buy(new(2025, 1, 10), 10, 50m)], [], currency: "GBP"));
     }
 
     /// <summary>
@@ -375,7 +313,7 @@ public class ShareSeriesBuilderTests
     [Fact]
     public void Build_BoughtAfterLastCompleteMonth_IsValueOnly()
     {
-        AssertValueOnly(NoCompleteMonthNote, Build([Buy(new(2026, 12, 10), 10, 50m)], [(new(2026, 11, 30), 50m), (new(2026, 12, 10), 50m)]));
+        AssertValueOnly(Build([Buy(new(2026, 12, 10), 10, 50m)], [(new(2026, 11, 30), 50m), (new(2026, 12, 10), 50m)]));
     }
 
     #endregion
@@ -436,11 +374,10 @@ public class ShareSeriesBuilderTests
 
     private static DateOnly Date(string value) => DateOnly.ParseExact(value, "yyyy-MM-dd");
 
-    private static void AssertValueOnly(string note, InstrumentPerformanceSeries result)
+    private static void AssertValueOnly(InstrumentPerformanceSeries result)
     {
         Assert.False(result.IsMeasured);
         Assert.Null(result.End);
         Assert.Empty(result.Income);
-        Assert.Equal([note], result.Notes);
     }
 }

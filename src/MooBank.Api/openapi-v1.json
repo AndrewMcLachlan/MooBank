@@ -8561,7 +8561,6 @@
           "class",
           "currency",
           "isMeasured",
-          "notes",
           "value",
           "isAnnualised",
           "interest",
@@ -8585,12 +8584,6 @@
           },
           "isMeasured": {
             "type": "boolean"
-          },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "start": {
             "type": [

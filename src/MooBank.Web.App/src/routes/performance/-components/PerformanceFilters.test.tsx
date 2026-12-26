@@ -25,7 +25,7 @@ const wrapper = ({ children }: PropsWithChildren) => (
 
 const renderFilters = (availableYears: number[], search: PerformanceSearch = { period: "FiveYears", basis: "Nominal" }, end = "2026-06-30") => {
     const onChange = vi.fn();
-    render(<PerformanceFilters search={search} financialYear={search.year} cpiTo="2026-Q3" latestReport={report(availableYears, end)} onChange={onChange} />, { wrapper });
+    render(<PerformanceFilters search={search} financialYear={search.year} latestReport={report(availableYears, end)} onChange={onChange} />, { wrapper });
     return onChange;
 };
 
@@ -53,13 +53,6 @@ describe("PerformanceFilters", () => {
         await userEvent.click(screen.getByRole("button", { name: "FY" }));
 
         expect(onChange).toHaveBeenCalledExactlyOnceWith({ period: "FinancialYear", basis: "Nominal", year: 2025 });
-    });
-
-    it("shows the inflation quarter but no dates", () => {
-        renderFilters([2026]);
-
-        expect(screen.getByText("CPI to Sep quarter 2026")).toBeInTheDocument();
-        expect(screen.queryByText(/Jun 2026/)).toBeNull();
     });
 
     it("changes the year", async () => {

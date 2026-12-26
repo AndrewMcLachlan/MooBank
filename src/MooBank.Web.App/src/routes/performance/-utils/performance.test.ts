@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { InstrumentPerformance, InvestmentClass, InvestmentPerformanceReport } from "api/types.gen";
-import { defaultFinancialYear, financialYearColumns, financialYearChartOptions, growthChartOptions, isNegativeReturn, formatCpiQuarter, formatReturn, groupByClass, growthLines, reinvestedShare, returnLabel, validatePerformanceSearch } from "./performance";
+import { defaultFinancialYear, financialYearColumns, financialYearChartOptions, growthChartOptions, isNegativeReturn, formatReturn, groupByClass, growthLines, reinvestedShare, returnLabel, validatePerformanceSearch } from "./performance";
 
 const instrument = (name: string, investmentClass: InvestmentClass): InstrumentPerformance => ({
     id: name,
@@ -8,7 +8,6 @@ const instrument = (name: string, investmentClass: InvestmentClass): InstrumentP
     class: investmentClass,
     currency: "AUD",
     isMeasured: true,
-    notes: [],
     value: 0,
     isAnnualised: true,
     interest: 0,
@@ -125,17 +124,6 @@ describe("axis labels", () => {
     it("adds decimals to returns only when the ticks need them", () => {
         expect(labels(financialYearChartOptions(colours), [-0.05, 0, 0.05])).toEqual(["-5%", "0%", "5%"]);
         expect(labels(financialYearChartOptions(colours), [-0.0005, 0, 0.0005])).toEqual(["-0.05%", "0.00%", "0.05%"]);
-    });
-});
-
-describe("formatCpiQuarter", () => {
-    it.each([
-        ["2026-Q1", "Mar quarter 2026"],
-        ["2026-Q2", "Jun quarter 2026"],
-        ["2026-Q3", "Sep quarter 2026"],
-        ["2026-Q4", "Dec quarter 2026"],
-    ])("formats %s as %s", (quarter, expected) => {
-        expect(formatCpiQuarter(quarter)).toBe(expected);
     });
 });
 

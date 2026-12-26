@@ -77,13 +77,6 @@ export const returnLabel = (isAnnualised: boolean, basis: PerformanceBasis) => {
 
 export const reinvestedShare = (dividends: number, reinvested: number) => dividends > 0 && reinvested > 0 ? `${Math.round(reinvested / dividends * 100)}%` : undefined;
 
-/** Turns a quarter such as "2026-Q3" into "Sep quarter 2026". */
-export const formatCpiQuarter = (quarter: string) => {
-    const [year, number] = quarter.split("-Q");
-
-    return `${["Mar", "Jun", "Sep", "Dec"][Number(number) - 1]} quarter ${year}`;
-};
-
 export interface InstrumentGroup {
     class: InvestmentClass;
     instruments: InstrumentPerformance[];

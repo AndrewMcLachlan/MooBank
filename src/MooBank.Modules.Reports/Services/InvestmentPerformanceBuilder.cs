@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using Asm.MooBank.Modules.Reports.Models;
 
 namespace Asm.MooBank.Modules.Reports.Services;
@@ -12,9 +11,6 @@ namespace Asm.MooBank.Modules.Reports.Services;
 /// <param name="index">The inflation to take off returns.</param>
 internal sealed class InvestmentPerformanceBuilder(PerformancePeriod period, int? financialYear, InflationIndex index)
 {
-    private const string NoExchangeRateNote = "No exchange rate available.";
-    private const string NoInflationNote = "Inflation data doesn't go back to the start of this period.";
-
     /// <param name="instruments">Every instrument to report on.</param>
     /// <param name="convertedValues">The value, in the user's currency, of each instrument that isn't measured. Null when there is no exchange rate.</param>
     public InvestmentPerformanceReport Build(IEnumerable<InstrumentPerformanceSeries> instruments, IReadOnlyDictionary<Guid, decimal?> convertedValues)
@@ -33,7 +29,7 @@ internal sealed class InvestmentPerformanceBuilder(PerformancePeriod period, int
             Classes = [.. classes.Zip(classFigures, (c, f) => ToSummary(c, f.Figure))],
             Growth = [.. classFigures.Where(c => c.Figure.Result?.Growth.Count > 0).Select(c => new GrowthSeries { Class = c.Class!.Value, Points = c.Figure.Result!.Growth })],
             FinancialYears = [.. measured.SelectMany(FinancialYearReturns)],
-            Instruments = [.. classes.SelectMany(c => c.Instruments.OrderBy(i => i.Name).Select(i => ToInstrument(i, c, convertedValues))).OfType<InstrumentPerformance>()],
+            Instruments = [.. classes.SelectMany(c => c.Instruments.OrderBy(i => i.Name).Select(i => ToInstrument(i, c))).OfType<InstrumentPerformance>()],
         };
     }
 
@@ -95,11 +91,11 @@ internal sealed class InvestmentPerformanceBuilder(PerformancePeriod period, int
     /// <summary>
     /// An instrument's row, or null when it finished before the period started.
     /// </summary>
-    private InstrumentPerformance? ToInstrument(InstrumentPerformanceSeries instrument, Portfolio portfolio, IReadOnlyDictionary<Guid, decimal?> convertedValues)
+    private InstrumentPerformance? ToInstrument(InstrumentPerformanceSeries instrument, Portfolio portfolio)
     {
         if (instrument.Series is null || instrument.End is not DateOnly instrumentEnd)
         {
-            return ToRow(instrument, instrument.CurrentValue, convertedValues[instrument.Id] is null ? [.. instrument.Notes, NoExchangeRateNote] : instrument.Notes);
+            return ToRow(instrument, instrument.CurrentValue);
         }
 
         var requested = PeriodTo(instrumentEnd);
@@ -113,15 +109,10 @@ internal sealed class InvestmentPerformanceBuilder(PerformancePeriod period, int
 
         var figure = Measure(instrument.Series, [instrument], requested);
 
-        List<string> notes = [.. instrument.Notes];
-
-        if (requested.Start < Opening(instrument.Series)) notes.Add($"Since {instrument.Series.FirstValuation!.Value.ToString("MMM yyyy", CultureInfo.InvariantCulture)}");
-        if (figure.Start is DateOnly start && !index.Covers(start)) notes.Add(NoInflationNote);
-
-        return WithFigure(ToRow(instrument, figure.Value, notes), figure);
+        return WithFigure(ToRow(instrument, figure.Value), figure);
     }
 
-    private static InstrumentPerformance ToRow(InstrumentPerformanceSeries instrument, decimal value, IReadOnlyList<string> notes) => new()
+    private static InstrumentPerformance ToRow(InstrumentPerformanceSeries instrument, decimal value) => new()
     {
         Id = instrument.Id,
         Name = instrument.Name,
@@ -129,7 +120,6 @@ internal sealed class InvestmentPerformanceBuilder(PerformancePeriod period, int
         Currency = instrument.Currency,
         IsMeasured = instrument.IsMeasured,
         Value = value,
-        Notes = notes,
     };
 
     /// <summary>

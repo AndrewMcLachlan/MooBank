@@ -18,26 +18,23 @@ export const InstrumentTable: React.FC<InstrumentTableProps> = ({ instruments, c
                 <th className="figure">Asset return</th>
                 <th className="figure">Income</th>
                 <th>To</th>
-                <th>Notes</th>
             </tr>
         </thead>
         <tbody>
-            {instruments.length === 0 && <tr><td colSpan={9}>Nothing held in this period.</td></tr>}
+            {instruments.length === 0 && <tr><td colSpan={8}>Nothing held in this period.</td></tr>}
             {groupByClass(instruments).map(group => (
                 <Fragment key={group.class}>
                     <tr className="performance-group">
                         <td>{group.class}</td>
                         <FigureCells figures={classes.find(c => c.class === group.class)} investmentClass={group.class} currencyCode={currencyCode} />
-                        <td />
                     </tr>
                     {group.instruments.map(instrument => (
-                        <tr key={instrument.id}>
+                        <tr key={instrument.id} className={instrument.isMeasured ? undefined : "performance-unmeasured"}>
                             <td className="performance-instrument">{instrument.name}</td>
                             {instrument.isMeasured
                                 ? <FigureCells figures={instrument} investmentClass={instrument.class} currencyCode={currencyCode} />
                                 : <ValueOnlyCells instrument={instrument} />
                             }
-                            <td className="performance-notes">{instrument.notes.map(note => <div key={note}>{note}</div>)}</td>
                         </tr>
                     ))}
                 </Fragment>

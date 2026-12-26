@@ -502,7 +502,6 @@ export type InstrumentPerformance = {
     class: InvestmentClass;
     currency: string;
     isMeasured: boolean;
-    notes: Array<string>;
     start?: null | string;
     end?: null | string;
     value: number;

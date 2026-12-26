@@ -28,8 +28,6 @@ new money), and everything is after inflation.
 - Period selector: 1Y, 3Y, 5Y, since first record, a specific financial year.
 - "Growth of $1 in today's dollars" line chart per asset class (monthly, chained TWR).
 - "Real return by financial year" grouped bar chart per asset class.
-- A notes column flagging data gaps that affect a row (e.g. price history starts after
-  the period start, interest tag not configured).
 - Record dividends on stock holdings (cash-paid and reinvested) so share returns include
   them.
 
@@ -52,7 +50,7 @@ new money), and everything is after inflation.
 - Reinvested dividends showing up as "money put in" (understates share returns).
 - Dividends missing entirely (the current state).
 - Silently guessing when data is missing. If a figure can't be computed honestly for a
-  period, show it as unavailable with a note, consistent with the "plan author owns
+  period, show it as unavailable, consistent with the "plan author owns
   accuracy / make divergence visible" principle used elsewhere.
 
 ## Constraints
@@ -112,8 +110,7 @@ Notes:
   in, not as investment losses. Otherwise 15% concessional tax drags the return by roughly
   0.5-1% p.a., which isn't investment performance. This matches how funds report returns.
   Requires two new `TagPurpose` values (`ContributionsTax = 5`, `Insurance = 6`) configured
-  per account in the existing Report Tag Settings UI. If unset, those debits fall into return
-  and the row gets a note.
+  per account in the existing Report Tag Settings UI. If unset, those debits fall into return.
 - **Opening balances and balance adjustments** (`TransactionSubType.OpeningBalance` /
   `BalanceAdjustment`) are always external flows, never return, in every class. An unexplained
   correction must not inflate performance. (Claude's call.)
@@ -122,13 +119,12 @@ Notes:
   tried the report.)
 - **Super rollovers and withdrawals** are flows when the transaction is a
   `TransactionSubType.Transfer`, or carries a contribution tag (a tagged debit is money out).
-  Any other untagged amount over 25% of the previous month-end balance counts as return, with a
-  note. (Added during implementation.)
+  Anything else counts as return.
 
 ### Instruments shown by value only
 
 Some instruments can't yield an honest return. They appear in the instrument table with their
-value, "-" for every other figure, and a note giving the reason:
+value, "-" for every other figure:
 
 | Case | Rule | Decided by |
 |---|---|---|
@@ -179,8 +175,7 @@ Existing defect to fix on the way: sales are saved with a negative quantity, but
   from each holding's first transaction date to the earliest existing history row, inserting
   only missing dates. Month-end closes are enough for this report.
 - Share splits: unadjusted close plus quantity from transactions is correct provided splits
-  are recorded as transactions. Not handling splits is acceptable; flag it in notes if a price
-  jump > 40% month-on-month is found (builder's call whether to bother).
+  are recorded as transactions. Not handling splits is acceptable.
 
 ### Calculation engine
 
@@ -269,7 +264,7 @@ opening valuation is 0.
   that is how its earnings are recorded.
 - An instrument whose first valuation is after the period start contributes from its first
   month (its opening value is 0 and the money arriving counts as flows). Its per-instrument
-  figures are computed over its own sub-period and noted ("since Mar 2022").
+  figures are computed over its own sub-period.
 
 ### API
 
@@ -281,7 +276,7 @@ Returns, in one payload:
 - per class + total: start, end, notMeasuredValue, value, netPutIn, realGain, twrPa, mwrPa, income, isAnnualised
 - monthly growth-of-$1 series per class
 - per-FY real TWR per class (all FYs in the data, independent of the selected period)
-- per instrument: name, class, currency, start, end, isMeasured, value, netPutIn, realGain, twrPa, mwrPa, income, notes[]
+- per instrument: name, class, currency, start, end, isMeasured, value, netPutIn, realGain, twrPa, mwrPa, income
 
 Authorised with the same policy as the other user reports. OpenAPI-documented; types
 regenerated.
@@ -303,7 +298,7 @@ pages. Vitest coverage for the page's formatting/grouping logic.
 - Period ends: super ending 30 June while cash runs to November; "All" ending at the earliest
   class; closed instruments included without holding back their class.
 - Value-only rules: each case above, and class totals excluding them.
-- Handler tests for classification (interest-tag exclusion, missing interest tag note,
+- Handler tests for classification (interest-tag exclusion,
   contribution / tax / insurance tags).
 - Stock quantity computed column correct with DRP and cash dividend rows.
 

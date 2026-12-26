@@ -1,18 +1,18 @@
 import { Button, ButtonGroup, Input, Section } from "@andrewmclachlan/moo-ds";
 import type { InvestmentPerformanceReport, PerformanceBasis, PerformancePeriod } from "api/types.gen";
-import { defaultFinancialYear, formatCpiQuarter, type PerformanceSearch } from "../-utils/performance";
+import { defaultFinancialYear, type PerformanceSearch } from "../-utils/performance";
 
 const periods: { period: PerformancePeriod, text: string }[] = [
     { period: "OneYear", text: "1Y" },
     { period: "ThreeYears", text: "3Y" },
     { period: "FiveYears", text: "5Y" },
-    { period: "SinceFirst", text: "Since first record" },
+    { period: "SinceFirst", text: "All time" },
     { period: "FinancialYear", text: "FY" },
 ];
 
 const bases: PerformanceBasis[] = ["Real", "Nominal"];
 
-export const PerformanceFilters: React.FC<PerformanceFiltersProps> = ({ search, financialYear, cpiTo, latestReport, onChange }) => {
+export const PerformanceFilters: React.FC<PerformanceFiltersProps> = ({ search, financialYear, latestReport, onChange }) => {
 
     const availableYears = latestReport?.availableFinancialYears;
     const isFinancialYear = search.period === "FinancialYear";
@@ -42,7 +42,6 @@ export const PerformanceFilters: React.FC<PerformanceFiltersProps> = ({ search, 
                     <Button key={basis} variant={search.basis === basis ? "primary" : "outline-primary"} aria-pressed={search.basis === basis} onClick={() => onChange({ ...search, basis })}>{basis}</Button>
                 ))}
             </ButtonGroup>
-            {cpiTo && <span className="performance-cpi">CPI to {formatCpiQuarter(cpiTo)}</span>}
         </Section>
     );
 };
@@ -51,8 +50,6 @@ export interface PerformanceFiltersProps {
     search: PerformanceSearch;
     /** The year being shown, which the URL may leave out. */
     financialYear?: number;
-    /** The latest quarter of inflation data behind the figures being shown. */
-    cpiTo?: string | null;
     /** The last report that loaded, which says what years there are even when the current one fails. */
     latestReport?: InvestmentPerformanceReport;
     onChange: (search: PerformanceSearch) => void;
