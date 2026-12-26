@@ -56,7 +56,9 @@ internal static class TestEntities
         decimal fees = 10m,
         string? description = null,
         DateTime? transactionDate = null,
-        TransactionType transactionType = TransactionType.Credit)
+        TransactionType transactionType = TransactionType.Credit,
+        StockTransactionKind kind = StockTransactionKind.Trade,
+        decimal? amount = null)
     {
         return new DomainStockTransaction(id ?? Guid.NewGuid())
         {
@@ -67,6 +69,8 @@ internal static class TestEntities
             Description = description ?? _faker.Commerce.ProductName(),
             TransactionDate = transactionDate ?? DateTime.UtcNow,
             TransactionType = transactionType,
+            Kind = kind,
+            Amount = amount,
         };
     }
 

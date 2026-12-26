@@ -272,6 +272,8 @@ export type CreateStockTransaction = {
     fees: number;
     description: string;
     date: string;
+    kind: StockTransactionKind;
+    amount?: null | number;
     instrumentId: string;
 };
 
@@ -312,6 +314,12 @@ export type Family = {
     id: string;
     name: string;
     members: Array<User>;
+};
+
+export type FinancialYearReturn = {
+    year: number;
+    class: InvestmentClass;
+    return: number;
 };
 
 export type ForecastMonth = {
@@ -372,6 +380,16 @@ export type Group = {
 
 export type GroupOrder = {
     groupIds: Array<string>;
+};
+
+export type GrowthPoint = {
+    month: string;
+    value: number;
+};
+
+export type GrowthSeries = {
+    class: InvestmentClass;
+    points: Array<GrowthPoint>;
 };
 
 export type GrowthStrategy = 'Custom' | 'Conservative' | 'Balanced' | 'Growth' | 'HighGrowth' | 'Cash' | 'Moderate';
@@ -478,9 +496,40 @@ export type InstrumentGroup = {
     total?: null | number;
 };
 
+export type InstrumentPerformance = {
+    id: string;
+    name: string;
+    class: InvestmentClass;
+    currency: string;
+    isMeasured: boolean;
+    start?: null | string;
+    end?: null | string;
+    value: number;
+    netPutIn?: null | number;
+    gain?: null | number;
+    timeWeighted?: null | number;
+    moneyWeighted?: null | number;
+    isAnnualised: boolean;
+    interest: number;
+    dividends: number;
+    dividendsReinvested: number;
+};
+
 export type InstrumentsList = {
     groups: Array<InstrumentGroup>;
     total: number;
+};
+
+export type InvestmentClass = 'Cash' | 'Shares' | 'Super';
+
+export type InvestmentPerformanceReport = {
+    cpiTo?: null | string;
+    availableFinancialYears: Array<number>;
+    total: PerformanceSummary;
+    classes: Array<PerformanceSummary>;
+    growth: Array<GrowthSeries>;
+    financialYears: Array<FinancialYearReturn>;
+    instruments: Array<InstrumentPerformance>;
 };
 
 export type ListItem = {
@@ -548,6 +597,26 @@ export type PensionRates = {
     assetsFreeAreaSingle: number;
     assetsFreeAreaCouple: number;
     assetsTaperRate: number;
+};
+
+export type PerformanceBasis = 'Real' | 'Nominal';
+
+export type PerformancePeriod = 'OneYear' | 'ThreeYears' | 'FiveYears' | 'SinceFirst' | 'FinancialYear';
+
+export type PerformanceSummary = {
+    class?: null | InvestmentClass;
+    notMeasured: number;
+    start?: null | string;
+    end?: null | string;
+    value: number;
+    netPutIn?: null | number;
+    gain?: null | number;
+    timeWeighted?: null | number;
+    moneyWeighted?: null | number;
+    isAnnualised: boolean;
+    interest: number;
+    dividends: number;
+    dividendsReinvested: number;
 };
 
 export type Period = {
@@ -948,7 +1017,11 @@ export type StockTransaction = {
     accountHolderName?: null | string;
     transactionDate: string;
     transactionType: TransactionType;
+    kind: StockTransactionKind;
+    amount?: null | number;
 };
+
+export type StockTransactionKind = 'Trade' | 'DividendReinvestment' | 'Dividend';
 
 export type StockValueReport = {
     instrumentId: string;
@@ -1034,7 +1107,7 @@ export type TagHierarchy = {
     tags: Array<Tag>;
 };
 
-export type TagPurpose = 'Interest' | 'EmployerContribution' | 'PersonalContribution' | 'MortgageInterest';
+export type TagPurpose = 'Interest' | 'EmployerContribution' | 'PersonalContribution' | 'MortgageInterest' | 'ContributionsTax' | 'Insurance';
 
 export type TagPurposeAssignment = {
     purpose: TagPurpose;
@@ -1203,6 +1276,12 @@ export type UpdateStock = {
     shareWithFamily: boolean;
     currentPrice: number;
     groupId?: null | string;
+};
+
+export type UpdateStockTransactionKind = {
+    transactionId: string;
+    kind: StockTransactionKind;
+    instrumentId: string;
 };
 
 export type UpdateTag = {
@@ -3895,6 +3974,33 @@ export type GroupMonthlyBalancesReportResponses = {
 
 export type GroupMonthlyBalancesReportResponse = GroupMonthlyBalancesReportResponses[keyof GroupMonthlyBalancesReportResponses];
 
+export type InvestmentPerformanceReportData = {
+    body?: never;
+    path?: never;
+    query?: {
+        Period?: PerformancePeriod;
+        Basis?: PerformanceBasis;
+        FinancialYear?: number;
+    };
+    url: '/reports/investment-performance';
+};
+
+export type InvestmentPerformanceReportErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type InvestmentPerformanceReportResponses = {
+    /**
+     * OK
+     */
+    200: InvestmentPerformanceReport;
+};
+
+export type InvestmentPerformanceReportResponse = InvestmentPerformanceReportResponses[keyof InvestmentPerformanceReportResponses];
+
 export type GetAllRetirementPlansData = {
     body?: never;
     path?: never;
@@ -4231,6 +4337,22 @@ export type CreateStockTransactionResponses = {
 };
 
 export type CreateStockTransactionResponse = CreateStockTransactionResponses[keyof CreateStockTransactionResponses];
+
+export type UpdateStockTransactionKindData = {
+    body: UpdateStockTransactionKind;
+    path?: never;
+    query?: never;
+    url: '/stocks/{instrumentId}/transactions/{transactionId}/kind';
+};
+
+export type UpdateStockTransactionKindResponses = {
+    /**
+     * OK
+     */
+    200: StockTransaction;
+};
+
+export type UpdateStockTransactionKindResponse = UpdateStockTransactionKindResponses[keyof UpdateStockTransactionKindResponses];
 
 export type GetTagsData = {
     body?: never;

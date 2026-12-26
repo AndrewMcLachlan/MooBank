@@ -72,6 +72,11 @@ const sideMenu = [
         route: "/planning"
     },
     {
+        text: "Performance",
+        icon: Icons.BarChart,
+        route: "/performance"
+    },
+    {
         text: "Groups",
         icon: Icons.Stack,
         route: "/groups"

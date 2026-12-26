@@ -130,6 +130,36 @@ public class GetCpiAdjustedCapitalGainTests
         Assert.Equal(60m, result);
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(-3)]
+    public async Task Handle_SaleStoredWithEitherSign_GivesSameResult(int soldQuantity)
+    {
+        // Arrange
+        var instrumentId = Guid.NewGuid();
+
+        var transactions = new[]
+        {
+            TestEntities.CreateStockTransaction(accountId: instrumentId, quantity: 10, price: 100m, transactionType: TransactionType.Credit),
+            TestEntities.CreateStockTransaction(accountId: instrumentId, quantity: soldQuantity, price: 120m, transactionType: TransactionType.Debit),
+        };
+
+        var stockHolding = TestEntities.CreateStockHolding(id: instrumentId, transactions: transactions);
+
+        typeof(Asm.MooBank.Domain.Entities.StockHolding.StockHolding)
+            .GetProperty(nameof(Asm.MooBank.Domain.Entities.StockHolding.StockHolding.CurrentValue))!
+            .SetValue(stockHolding, 700m);
+
+        var handler = new GetCpiAdjustedCapitalGainHandler(TestEntities.CreateStockHoldingQueryable(stockHolding), _mocks.CpiServiceMock.Object);
+
+        // Act
+        var result = await handler.Handle(new GetCpiAdjustedCapitalGain(instrumentId), TestContext.Current.CancellationToken);
+
+        // Assert
+        // CurrentValue (700) - (10*100 - 3*120 = 640) = 60
+        Assert.Equal(60m, result);
+    }
+
     [Fact]
     public async Task Handle_NonExistentInstrument_ThrowsNotFoundException()
     {

@@ -1,5 +1,6 @@
 import { addMonths } from "date-fns/addMonths";
 import { addYears } from "date-fns/addYears";
+import { eachMonthOfInterval } from "date-fns/eachMonthOfInterval";
 import { endOfDay } from "date-fns/endOfDay";
 import { endOfMonth } from "date-fns/endOfMonth";
 import { endOfYear } from "date-fns/endOfYear";
@@ -46,6 +47,8 @@ export const formatISODate = (date: Date) => format(date, "yyyy-MM-dd");
 export const formatDisplayDate = (date?: string) => date ? format(parseISO(date), "dd/MM/yyyy") : "-";
 
 export const formatDateShort = (date?: string) => date ? format(parseISO(date), "dd MMM yy") : "-";
+
+export const formatDateLong = (date?: string) => date ? format(parseISO(date), "d MMM yyyy") : "-";
 
 export const formatDateRange = (start?: string, end?: string) => {
     if (!start || !end) return "-";
@@ -94,6 +97,9 @@ export const formatMonth = (date: Date) => format(date, monthFormat);
 export const parseMonth = (month: string) => parse(month, monthFormat, new Date());
 
 export const isMonth = (value: unknown): value is string => typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+
+/** Every "yyyy-MM" month from the first to the last, both included. */
+export const monthsBetween = (firstMonth: string, lastMonth: string) => eachMonthOfInterval({ start: parseMonth(firstMonth), end: parseMonth(lastMonth) }).map(formatMonth);
 
 const orderMonths = (a: string, b: string) => a <= b ? [a, b] : [b, a];
 

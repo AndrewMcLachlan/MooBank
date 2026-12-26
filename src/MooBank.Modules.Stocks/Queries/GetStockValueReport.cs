@@ -19,8 +19,12 @@ internal class GetStockValueReportHandler(IQueryable<Domain.Entities.StockHoldin
 
         //var stocksOnDay1 = selectedTransactions.Where(s => s.TransactionDate <= query.Start.ToStartOfDay()).Sum(s => s.Quantity);
 
+        // The holding's columns are fixed width, so its values can be padded.
+        var symbol = stockHolding.Symbol.Symbol.Trim();
+        var exchange = stockHolding.Symbol.Exchange?.Trim();
+
         var stockPriceHistory = await stockPriceHistories
-            .Where(s => s.Symbol == stockHolding.Symbol && s.Date >= query.Start && s.Date <= query.End)
+            .Where(s => s.Symbol == symbol && s.Exchange == exchange && s.Date >= query.Start && s.Date <= query.End)
             .OrderBy(s => s.Date)
             .ToListAsync(cancellationToken);
 
@@ -35,8 +39,8 @@ internal class GetStockValueReportHandler(IQueryable<Domain.Entities.StockHoldin
         while (date <= query.End)
         {
             var stockTransactions = selectedTransactions.Where(s => s.TransactionDate <= date.ToEndOfDay());
-            var investment = stockTransactions.Sum(s => (s.Quantity * s.Price) + s.Fees);
-            var stockQuantity = stockTransactions.Sum(s => s.Quantity);
+            var investment = stockTransactions.Sum(s => (s.SignedQuantity * s.Price) + s.Fees);
+            var stockQuantity = stockTransactions.Sum(s => s.SignedQuantity);
             stockPrice = stockPriceHistory.FirstOrDefault(s => s.Date == date)?.Price ?? stockPrice;
             var stockValue = stockQuantity * stockPrice;
             if (stockValue != 0)

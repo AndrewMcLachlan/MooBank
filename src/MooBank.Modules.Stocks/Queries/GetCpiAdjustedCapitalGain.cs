@@ -16,8 +16,7 @@ internal class GetCpiAdjustedCapitalGainHandler(IQueryable<StockHolding> stockHo
 
         var adjustmentTasks = stockHolding.Transactions.Select(async transaction =>
         {
-            var amount = transaction.Quantity * transaction.Price;
-            amount = transaction.TransactionType == MooBank.TransactionType.Debit ? -amount : amount;
+            var amount = transaction.SignedQuantity * transaction.Price;
             return await cpiService.CalculateAdjustedValue(amount, transaction.TransactionDate, cancellationToken);
         }).ToList();
 

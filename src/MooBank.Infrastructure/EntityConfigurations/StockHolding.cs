@@ -15,7 +15,7 @@ internal class StockHoldingConfiguration : IEntityTypeConfiguration<StockHolding
         builder.OwnsOne(e => e.Symbol,
             b =>
             {
-                b.Property(e => e.Symbol).HasColumnName("Symbol").HasMaxLength(3);
+                b.Property(e => e.Symbol).HasColumnName("Symbol").HasMaxLength(5);
                 b.Property(e => e.Exchange).HasColumnName("Exchange").HasMaxLength(2);
             });
 

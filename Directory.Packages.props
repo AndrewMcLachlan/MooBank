@@ -54,6 +54,7 @@
   </ItemGroup>
   <ItemGroup Label="Pinned Transative Packages">
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="[11.0.1,)" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="Asm Packages">
     <PackageVersion Include="Asm" Version="5.1.83" />

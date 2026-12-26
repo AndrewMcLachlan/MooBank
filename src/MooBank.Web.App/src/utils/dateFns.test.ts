@@ -15,6 +15,8 @@ import {
     monthRange,
     formatMonthRange,
     formatPeriod,
+    formatDateLong,
+    monthsBetween,
 } from "utils/dateFns";
 
 describe("formatISODate", () => {
@@ -204,5 +206,27 @@ describe("formatMonthRange", () => {
 describe("formatPeriod", () => {
     it("shows the days a period resolves to", () => {
         expect(formatPeriod(monthRange("2026-03", "2026-06"))).toBe("1 Mar 2026 – 30 Jun 2026");
+    });
+});
+
+describe("formatDateLong", () => {
+    it("formats an ISO date string as d MMM yyyy", () => {
+        expect(formatDateLong("2026-06-30")).toBe("30 Jun 2026");
+        expect(formatDateLong("2026-01-05")).toBe("5 Jan 2026");
+    });
+
+    it("returns a dash without a date", () => {
+        expect(formatDateLong(undefined)).toBe("-");
+        expect(formatDateLong(null)).toBe("-");
+    });
+});
+
+describe("monthsBetween", () => {
+    it("lists every month including both ends", () => {
+        expect(monthsBetween("2025-11", "2026-02")).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"]);
+    });
+
+    it("lists a single month once", () => {
+        expect(monthsBetween("2026-02", "2026-02")).toEqual(["2026-02"]);
     });
 });

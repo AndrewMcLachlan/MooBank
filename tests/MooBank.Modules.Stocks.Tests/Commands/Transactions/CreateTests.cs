@@ -234,6 +234,74 @@ public class CreateTests
     }
 
     [Fact]
+    public async Task Handle_Dividend_SavesCreditWithAmountAndNoQuantity()
+    {
+        // Arrange
+        var instrumentId = Guid.NewGuid();
+        var stockHolding = TestEntities.CreateStockHolding(id: instrumentId);
+
+        _mocks.StockHoldingRepositoryMock
+            .Setup(r => r.Get(instrumentId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(stockHolding);
+
+        var handler = new CreateHandler(
+            _mocks.StockHoldingRepositoryMock.Object,
+            _mocks.UnitOfWorkMock.Object);
+
+        var command = new Create(
+            InstrumentId: instrumentId,
+            Quantity: 0,
+            Price: 0m,
+            Fees: 0m,
+            Description: "Dividend",
+            Date: DateTime.UtcNow,
+            Kind: StockTransactionKind.Dividend,
+            Amount: 120m);
+
+        // Act
+        var result = await handler.Handle(command, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(TransactionType.Credit, result.TransactionType);
+        Assert.Equal(0, result.Quantity);
+        Assert.Equal(120m, result.Amount);
+        Assert.Equal(StockTransactionKind.Dividend, result.Kind);
+    }
+
+    [Fact]
+    public async Task Handle_DividendReinvestment_SetsCreditTransactionType()
+    {
+        // Arrange
+        var instrumentId = Guid.NewGuid();
+        var stockHolding = TestEntities.CreateStockHolding(id: instrumentId);
+
+        _mocks.StockHoldingRepositoryMock
+            .Setup(r => r.Get(instrumentId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(stockHolding);
+
+        var handler = new CreateHandler(
+            _mocks.StockHoldingRepositoryMock.Object,
+            _mocks.UnitOfWorkMock.Object);
+
+        var command = new Create(
+            InstrumentId: instrumentId,
+            Quantity: 4,
+            Price: 25m,
+            Fees: 0m,
+            Description: "DRP",
+            Date: DateTime.UtcNow,
+            Kind: StockTransactionKind.DividendReinvestment);
+
+        // Act
+        var result = await handler.Handle(command, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(TransactionType.Credit, result.TransactionType);
+        Assert.Equal(StockTransactionKind.DividendReinvestment, result.Kind);
+        Assert.Null(result.Amount);
+    }
+
+    [Fact]
     public async Task Handle_StockHoldingNotFound_ThrowsNotFoundException()
     {
         // Arrange
