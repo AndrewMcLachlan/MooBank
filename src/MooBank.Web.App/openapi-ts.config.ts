@@ -9,6 +9,10 @@ export default defineConfig({
             runtimeConfigPath: 'utils/axios-config.ts',
             bundle: true,
         },
-        '@tanstack/react-query'
+        {
+            name: '@tanstack/react-query',
+            infiniteQueryKeys: false,
+            infiniteQueryOptions: false,
+        },
     ],
 });
