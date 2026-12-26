@@ -8,6 +8,8 @@ CREATE TABLE [dbo].[StockTransaction]
     Quantity INT NOT NULL,
     Price DECIMAL(12, 4) NOT NULL,
     Fees DECIMAL(12, 4) NOT NULL,
+    Kind TINYINT NOT NULL CONSTRAINT DF_StockTransaction_Kind DEFAULT 0,
+    Amount DECIMAL(12, 4) NULL,
     TransactionDate DATETIMEOFFSET(0) NOT NULL,
     CONSTRAINT PK_StockTransaction PRIMARY KEY CLUSTERED (Id),
     CONSTRAINT FK_StockTransaction_StockHolding FOREIGN KEY (AccountId) REFERENCES StockHolding(InstrumentId),

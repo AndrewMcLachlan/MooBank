@@ -6,4 +6,6 @@ public enum TagPurpose : byte
     EmployerContribution = 2,
     PersonalContribution = 3,
     MortgageInterest = 4,
+    ContributionsTax = 5,
+    Insurance = 6,
 }

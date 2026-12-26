@@ -1,0 +1,148 @@
+/* ---- Investment performance ---- */
+
+.performance-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+
+    .performance-year {
+        inline-size: auto;
+    }
+}
+
+.performance-cpi,
+.performance-note {
+    font-size: 0.8125rem;
+    color: var(--secondary-colour);
+}
+
+.performance-note {
+    margin: 0;
+}
+
+.performance-empty {
+    margin: 0;
+    color: var(--secondary-colour);
+}
+
+.performance-error {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+}
+
+.performance-report {
+    display: grid;
+    /* The zero minimum is what lets the charts and table shrink below their content's width. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    transition: opacity 0.2s;
+
+    &[aria-busy="true"] {
+        opacity: 0.6;
+    }
+}
+
+/* ---- Tiles ---- */
+
+.performance-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+
+    .section.kpi {
+        padding: 0.75rem 1rem;
+    }
+
+    .kpi-value {
+        font-size: 1.75rem;
+
+        small {
+            font-size: 0.8125rem;
+            font-weight: 400;
+            letter-spacing: 0;
+            color: var(--secondary-colour);
+        }
+    }
+}
+
+.performance-figures {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.125rem 0.625rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+
+    dt {
+        font-weight: 400;
+        color: var(--secondary-colour);
+    }
+
+    dd {
+        margin: 0;
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* ---- Charts ---- */
+
+.performance-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem;
+}
+
+.performance-chart-canvas {
+    block-size: 300px;
+    margin-block-start: 0.5rem;
+}
+
+/* ---- Table ---- */
+
+.performance-table.table {
+    margin-bottom: 0;
+
+    .figure {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .performance-date {
+        white-space: nowrap;
+    }
+
+    .performance-group td {
+        font-weight: 600;
+    }
+
+    .performance-instrument {
+        padding-inline-start: 1.5rem;
+    }
+
+    .performance-notes {
+        min-inline-size: 12rem;
+        font-size: 0.8125rem;
+        color: var(--secondary-colour);
+    }
+}
+
+/* ---- Narrow screens ---- */
+
+@media (max-width: 1100px) {
+    .performance-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .performance-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .performance-tiles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

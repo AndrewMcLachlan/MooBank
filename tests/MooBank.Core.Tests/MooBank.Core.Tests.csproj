@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MooBank\MooBank.csproj" />
     <ProjectReference Include="..\..\src\MooBank.Domain\MooBank.Domain.csproj" />
+    <ProjectReference Include="..\..\src\MooBank.Eodhd\MooBank.Eodhd.csproj" />
     <ProjectReference Include="..\..\src\MooBank.Infrastructure\MooBank.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\MooBank.Security\MooBank.Security.csproj" />
     <ProjectReference Include="..\..\src\MooBank.Models\MooBank.Models.csproj" />

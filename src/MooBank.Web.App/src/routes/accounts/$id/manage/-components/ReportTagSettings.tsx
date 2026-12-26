@@ -11,6 +11,8 @@ const labels: Record<TagPurpose, string> = {
     EmployerContribution: "Employer contribution tag",
     PersonalContribution: "Personal contribution tag",
     MortgageInterest: "Mortgage interest tag",
+    ContributionsTax: "Contributions tax tag",
+    Insurance: "Insurance premium tag",
 };
 
 const descriptions: Record<TagPurpose, string> = {
@@ -18,6 +20,8 @@ const descriptions: Record<TagPurpose, string> = {
     EmployerContribution: "Tag that identifies employer contributions. Used by the Super Contributions report.",
     PersonalContribution: "Tag that identifies personal contributions. Used by the Super Contributions report.",
     MortgageInterest: "Tag that identifies interest portion of mortgage payments. Used by the Principal vs Interest report.",
+    ContributionsTax: "Tag that identifies tax taken from contributions. Used by the Performance report.",
+    Insurance: "Tag that identifies insurance premiums. Used by the Performance report.",
 };
 
 export const ReportTagSettings: React.FC<{ account: LogicalAccount | undefined }> = ({ account }) => {

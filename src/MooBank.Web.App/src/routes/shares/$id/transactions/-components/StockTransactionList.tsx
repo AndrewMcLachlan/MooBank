@@ -29,12 +29,12 @@ export const StockTransactionList: React.FC<TransactionListProps> = () => {
             <StockTransactionTableHead />
             <tbody>
                 {transactions && transactions.map((t) => <StockTransactionRow key={t.id} transaction={t} />)}
-                {!transactions && Array.from({ length: 50 }, (_value, index) => index).map((i) => <tr key={i}><td colSpan={7}>&nbsp;</td></tr>)}
+                {!transactions && Array.from({ length: 50 }, (_value, index) => index).map((i) => <tr key={i}><td colSpan={8}>&nbsp;</td></tr>)}
             </tbody>
             <tfoot>
                 <tr>
                     <td colSpan={2} className="page-totals">Page {pageNumber} of {numberOfPages} ({totalTransactions} transactions)</td>
-                    <td colSpan={5}>
+                    <td colSpan={6}>
                         <Pagination pageNumber={pageNumber} numberOfPages={numberOfPages} onChange={(_current, newPage) => setPage(newPage)} />
                     </td>
                 </tr>

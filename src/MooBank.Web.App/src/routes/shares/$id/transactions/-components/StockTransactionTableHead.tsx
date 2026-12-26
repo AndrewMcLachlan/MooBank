@@ -27,6 +27,7 @@ export const StockTransactionTableHead: React.FC = () => {
                 <th className={getClassName("TransactionDate")} onClick={() => sort("TransactionDate")}>Date</th>
                 <th className={getClassName("Description")} onClick={() => sort("Description")}>Description</th>
                 <th className={getClassName("AccountHolder")} onClick={() => sort("AccountHolder")}>Who</th>
+                <th>Type</th>
                 <th className={getClassName("Quantity")} onClick={() => sort("Quantity")}>Quantity</th>
                 <th className={getClassName("Price")} onClick={() => sort("Price")}>Price</th>
                 <th className={getClassName("Fees")} onClick={() => sort("Fees")}>Fees</th>

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 namespace Asm.MooBank.Modules.Stocks.Commands.Transactions;
 
 [DisplayName("CreateStockTransaction")]
-public sealed record Create(Guid InstrumentId, int Quantity, decimal Price, decimal Fees, string Description, DateTime Date) : InstrumentIdCommand(InstrumentId), ICommand<StockTransaction>
+public sealed record Create(Guid InstrumentId, int Quantity, decimal Price, decimal Fees, string Description, DateTime Date, StockTransactionKind Kind = StockTransactionKind.Trade, decimal? Amount = null) : InstrumentIdCommand(InstrumentId), ICommand<StockTransaction>
 {
     public static ValueTask<Create> BindAsync(HttpContext httpContext) => BindHelper.BindWithInstrumentIdAsync<Create>("instrumentId", httpContext);
 }
@@ -27,7 +27,9 @@ internal class CreateHandler(IStockHoldingRepository stockHoldingRepository, IUn
             Fees = command.Fees,
             Description = command.Description,
             TransactionDate = command.Date,
-            TransactionType = command.Quantity > 0 ? TransactionType.Credit : TransactionType.Debit,
+            TransactionType = command.Kind != StockTransactionKind.Trade || command.Quantity > 0 ? TransactionType.Credit : TransactionType.Debit,
+            Kind = command.Kind,
+            Amount = command.Amount,
         };
 
         stockHolding.Transactions.Add(transaction);

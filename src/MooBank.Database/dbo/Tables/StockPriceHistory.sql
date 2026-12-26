@@ -1,7 +1,7 @@
 ﻿CREATE TABLE [dbo].[StockPriceHistory]
 (
     [Id] INT IDENTITY(1,1),
-    [Symbol] CHAR(3) NOT NULL,
+    [Symbol] VARCHAR(5) NOT NULL,
     [Exchange] CHAR(2) NOT NULL CONSTRAINT DF_StockPriceHistory_Exchange DEFAULT 'AU',
     [Price] DECIMAL(12, 4) NOT NULL,
     [Date] DATE NOT NULL,

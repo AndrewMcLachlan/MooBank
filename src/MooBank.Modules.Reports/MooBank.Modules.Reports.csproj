@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="Asm.MooBank.Infrastructure.Tests" />
     <InternalsVisibleTo Include="Asm.MooBank.Modules.Reports.Tests" />
   </ItemGroup>
 

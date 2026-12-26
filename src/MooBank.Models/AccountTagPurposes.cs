@@ -10,6 +10,8 @@ public static class AccountTagPurposes
     [
         TagPurpose.EmployerContribution,
         TagPurpose.PersonalContribution,
+        TagPurpose.ContributionsTax,
+        TagPurpose.Insurance,
     ];
 
     private static readonly IReadOnlyList<TagPurpose> _mortgageOrLoan = [TagPurpose.MortgageInterest];

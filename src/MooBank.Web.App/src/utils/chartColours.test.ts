@@ -1,5 +1,24 @@
-import { describe, it, expect } from "vitest";
-import { overUnderBudgetColours } from "utils/chartColours";
+import { createElement } from "react";
+import type { PropsWithChildren } from "react";
+import { describe, it, expect, beforeEach } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { ThemeProvider } from "@andrewmclachlan/moo-ds";
+import { overUnderBudgetColours, useChartColours } from "utils/chartColours";
+
+describe("useChartColours", () => {
+    beforeEach(() => { localStorage.clear(); });
+
+    it.each([
+        ["light", { Cash: "#257de0", Shares: "#f47230", Super: "#00b894" }],
+        ["light red", { Cash: "#257de0", Shares: "#f47230", Super: "#00b894" }],
+        ["dark", { Cash: "#338ced", Shares: "#e76624", Super: "#00a888" }],
+        ["dark blue", { Cash: "#338ced", Shares: "#e76624", Super: "#00a888" }],
+    ])("gives the investment classes their colours in the %s theme", (theme, expected) => {
+        const wrapper = ({ children }: PropsWithChildren) => createElement(ThemeProvider, { defaultTheme: { name: theme, theme } }, children);
+
+        expect(renderHook(() => useChartColours(), { wrapper }).result.current.investmentClasses).toEqual(expected);
+    });
+});
 
 const colours = { income: "green", expenses: "red" };
 
