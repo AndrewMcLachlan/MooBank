@@ -25,7 +25,7 @@ function CreateAccount() {
     const { type } = Route.useSearch();
 
     return (
-        <Page title="Create Account" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Create Account", route: "/accounts/create" }]}>
+        <Page title="Add Account" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Account", route: "/accounts/create" }]}>
             <AccountForm accountType={type} />
         </Page>
     );

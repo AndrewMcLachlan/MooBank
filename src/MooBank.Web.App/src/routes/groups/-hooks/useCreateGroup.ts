@@ -15,7 +15,7 @@ export const useCreateGroup = () => {
 
     return {
         mutateAsync: (group: Group) =>
-            toast.promise(mutateAsync({ body: { name: group.name, description: group.description ?? "", showTotal: group.showTotal, colour: group.colour } }), { pending: "Creating group", success: "Group created", error: "Failed to create group" }),
+            toast.promise(mutateAsync({ body: { name: group.name, description: group.description ?? "", showTotal: group.showTotal, colour: group.colour } }), { pending: "Adding group", success: "Group added", error: "Failed to add group" }),
         ...rest,
     };
 };

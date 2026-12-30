@@ -16,7 +16,7 @@ export const useCreateAsset = () => {
 
     return {
         mutateAsync: (asset: CreateAsset) =>
-            toast.promise(mutateAsync({ body: asset }), { pending: "Creating asset", success: "Asset created", error: "Failed to create asset" }),
+            toast.promise(mutateAsync({ body: asset }), { pending: "Adding asset", success: "Asset added", error: "Failed to add asset" }),
         ...rest,
     };
 }

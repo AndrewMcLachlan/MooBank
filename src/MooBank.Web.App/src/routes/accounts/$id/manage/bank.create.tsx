@@ -31,7 +31,7 @@ function CreateInstitutionAccount() {
     const form = useForm<Create>();
 
     return (
-        <AccountPage title="Create Bank Account" breadcrumbs={[{ text: "Manage", route: `/accounts/${parentAccount?.id}/manage` }, { text: "Create Bank Account", route: `/accounts/${parentAccount?.id}/manage/bank/create` }]}>
+        <AccountPage title="Add Bank Account" breadcrumbs={[{ text: "Manage", route: `/accounts/${parentAccount?.id}/manage` }, { text: "Add Bank Account", route: `/accounts/${parentAccount?.id}/manage/bank/create` }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name" >
                     <Form.Label>Name</Form.Label>

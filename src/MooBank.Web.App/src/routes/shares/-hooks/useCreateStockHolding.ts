@@ -16,7 +16,7 @@ export const useCreateStockHolding = () => {
 
     return {
         mutateAsync: (account: CreateStock) =>
-            toast.promise(mutateAsync({ body: account }), { pending: "Creating shares", success: "Shares created", error: "Failed to create shares" }),
+            toast.promise(mutateAsync({ body: account }), { pending: "Adding shares", success: "Shares added", error: "Failed to add shares" }),
         ...rest
     };
 }

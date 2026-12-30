@@ -68,7 +68,7 @@ function BillAccountSummaries() {
                 <BillsLoading />
             ) : availableTypes.length === 0 ? (
                 <Section>
-                    <p className="empty-state">No utility accounts found. Create an account to get started.</p>
+                    <p className="empty-state">No utility accounts found. Add an account to get started.</p>
                     <IconButton badge onClick={() => navigate({ to: "/bills/accounts/create" })} icon="plus">Add Account</IconButton>
                 </Section>
             ) : (

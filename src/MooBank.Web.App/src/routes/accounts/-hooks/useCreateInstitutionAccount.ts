@@ -15,7 +15,7 @@ export const useCreateInstitutionAccount = () => {
 
     return {
         mutateAsync: (accountId: string, institutionAccount: CreateInstitutionAccount) =>
-            toast.promise(mutateAsync({ body: institutionAccount, path: { instrumentId: accountId } }), { pending: "Creating institution account", success: "Institution account created", error: "Failed to create institution account" }),
+            toast.promise(mutateAsync({ body: institutionAccount, path: { instrumentId: accountId } }), { pending: "Adding institution account", success: "Institution account added", error: "Failed to add institution account" }),
         ...rest,
     };
 };

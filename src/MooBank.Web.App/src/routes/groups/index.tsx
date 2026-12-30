@@ -59,7 +59,7 @@ function ManageGroups() {
     const groupRows: React.ReactNode[] = data?.map(a => <GroupRow key={a.id} group={a} />) ?? [<LoadingTableRows key={1} rows={5} cols={4} />];
 
     return (
-        <Page title="Groups" breadcrumbs={[{ text: "Groups", route: "/groups" }]} actions={[{ id: "add", label: "Create Group", icon: "plus", group: "write", to: "/groups/create" }]}>
+        <Page title="Groups" breadcrumbs={[{ text: "Groups", route: "/groups" }]} actions={[{ id: "add", label: "Add Group", icon: "plus", group: "write", to: "/groups/create" }]}>
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
                 <SectionTable hover striped className="group-list">
                     <thead>

@@ -22,7 +22,7 @@ export const useCreateBill = () => {
 
     return {
         mutateAsync: (accountId: string, bill: CreateBill) =>
-            toast.promise(mutateAsync({ body: bill as any, path: { instrumentId: accountId } } as any), { pending: "Creating bill", success: "Bill created", error: "Failed to create bill" }),
+            toast.promise(mutateAsync({ body: bill as any, path: { instrumentId: accountId } } as any), { pending: "Adding bill", success: "Bill added", error: "Failed to add bill" }),
         ...rest,
     };
 };

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/bills/accounts/create")({
 function CreateBillAccount() {
 
     return (
-        <Page title="Create Utility Account" breadcrumbs={[{ text: "Utilities", route: "/bills" }, { text: "Create Account", route: "/bills/accounts/create" }]}>
+        <Page title="Add Utility Account" breadcrumbs={[{ text: "Utilities", route: "/bills" }, { text: "Add Account", route: "/bills/accounts/create" }]}>
             <BillAccountForm />
         </Page>
     );

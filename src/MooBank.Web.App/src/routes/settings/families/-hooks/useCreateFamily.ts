@@ -33,5 +33,5 @@ export const useCreateFamily = () => {
     });
 
     return (family: Family) =>
-        toast.promise(mutateAsync({ body: family }), { pending: "Creating family", success: "Family created", error: "Failed to create family" });
+        toast.promise(mutateAsync({ body: family }), { pending: "Adding family", success: "Family added", error: "Failed to add family" });
 }

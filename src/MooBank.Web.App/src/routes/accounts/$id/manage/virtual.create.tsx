@@ -33,7 +33,7 @@ function CreateVirtualAccount() {
     const selectedController = form.watch("controller");
 
     return (
-        <AccountPage title="Create Virtual Account" breadcrumbs={[{ text: "Manage", route: `/accounts/${parentAccount?.id}/manage` }, { text: "Create Virtual Account", route: `/accounts/${parentAccount?.id}/manage/virtual/create` }]}>
+        <AccountPage title="Add Virtual Account" breadcrumbs={[{ text: "Manage", route: `/accounts/${parentAccount?.id}/manage` }, { text: "Add Virtual Account", route: `/accounts/${parentAccount?.id}/manage/virtual/create` }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name" >
                     <Form.Label>Name</Form.Label>

@@ -16,7 +16,7 @@ export const useCreatePlannedItem = () => {
     });
 
     const create = (planId: string, item: Partial<PlannedItem>) => {
-        toast.promise(mutateAsync({ body: item as any, path: { planId } }), { pending: "Creating planned item", success: "Planned item created", error: "Failed to create planned item" });
+        toast.promise(mutateAsync({ body: item as any, path: { planId } }), { pending: "Adding planned item", success: "Planned item added", error: "Failed to add planned item" });
     };
 
     return { create, isPending };

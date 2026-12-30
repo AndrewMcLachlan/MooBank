@@ -30,7 +30,7 @@ function CreateAsset() {
     const form = useForm<NewAsset>();
 
     return (
-        <Page title="Create Asset" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Create Asset", route: "/assets/create" }]}>
+        <Page title="Add Asset" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Asset", route: "/assets/create" }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name">
                     <Form.Label>Name</Form.Label>

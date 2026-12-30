@@ -39,7 +39,7 @@ function CreateStockHolding() {
     const form = useForm<CreateStock>();
 
     return (
-        <Page title="Create Shares" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Create Shares", route: "/stock/create" }]}>
+        <Page title="Add Shares" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Shares", route: "/shares/create" }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name" >
                     <Form.Label>Name</Form.Label>
