@@ -92,12 +92,6 @@
             height: 2.5rem;
             width: 2.5rem;
         }
-
-        /* FontAwesome's solid glyphs look heavier than the outlined moo-icons at the same size. */
-        > .svg-inline--fa {
-            --fa-width: 1em;
-            font-size: 2rem;
-        }
     }
 
     .account-type-description {

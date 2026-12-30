@@ -1,17 +1,17 @@
 import type { IconType } from "@andrewmclachlan/moo-ds";
-import { PieChart, PiggyBank, Stack, Trendline } from "@andrewmclachlan/moo-icons";
-import { faBuildingColumns, faCar, faCreditCard, faHandHoldingDollar, faHouse, faLock, faShip } from "@fortawesome/free-solid-svg-icons";
+import { Bank, Car, Card, CruiseShip, House, MoneyInHand, PieChart, PiggyBank, Stack, Trendline } from "@andrewmclachlan/moo-icons";
+import { faLock } from "@fortawesome/free-solid-svg-icons";
 
 export const accountTypeIcons: Record<string, IconType> = {
-    Transaction: faBuildingColumns,
+    Transaction: Bank,
     Savings: PiggyBank,
-    Credit: faCreditCard,
-    Mortgage: faHouse,
-    Loan: faHandHoldingDollar,
-    Superannuation: faShip,
+    Credit: Card,
+    Mortgage: House,
+    Loan: MoneyInHand,
+    Superannuation: CruiseShip,
     Investment: PieChart,
     Shares: Trendline,
-    Asset: faCar,
+    Asset: Car,
     Virtual: Stack,
     "Reserved Sum": faLock,
 };
