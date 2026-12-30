@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useNavigate } from "@tanstack/react-router";
 
 import { useIdParams } from "@andrewmclachlan/moo-app";
-import { Icon, SectionTable } from "@andrewmclachlan/moo-ds";
+import { Icon, IconLinkButton, SectionTable } from "@andrewmclachlan/moo-ds";
 
 import { AccountPage, useAccount } from "components";
 import type { Controller, InstitutionAccount, LogicalAccount } from "api/types.gen";
@@ -49,10 +49,7 @@ function ManageAccount() {
 
     const getActions = (accountController: Controller) => {
 
-        const actions: PageAction[] = [
-            { id: "aba", label: "Add Bank Account", icon: "plus", group: "write", to: `/accounts/${id}/manage/bank/create` },
-            { id: "ava", label: "Add Virtual Account", icon: "plus", group: "write", to: `/accounts/${id}/manage/virtual/create` },
-        ];
+        const actions: PageAction[] = [];
 
         if (accountController === "Import") {
             actions.push({ id: "rpt", label: "Reprocess Transactions", icon: "arrows-rotate", group: "write", onClick: () => reprocessClick(id) });
@@ -81,7 +78,12 @@ function ManageAccount() {
             <AccountForm key={account?.id} account={account as LogicalAccount} />
             <ReportTagSettings account={account as LogicalAccount} />
             {showReprocessModal && <ReprocessModal instrumentId={account?.id ?? id} onClose={() => setShowReprocessModal(false)} />}
-            <SectionTable header="Bank Accounts" striped hover>
+            <SectionTable
+                header="Bank Accounts"
+                headerActions={<IconLinkButton icon="plus" size="sm" variant="primary" to={`/accounts/${id}/manage/bank/create`} aria-label="Add bank account">Add</IconLinkButton>}
+                striped
+                hover
+            >
                 <thead>
                     <tr>
                         <th>Bank</th>
@@ -98,7 +100,12 @@ function ManageAccount() {
                     ))}
                 </tbody>
             </SectionTable>
-            <SectionTable header="Virtual Accounts" striped hover>
+            <SectionTable
+                header="Virtual Accounts"
+                headerActions={<IconLinkButton icon="plus" size="sm" variant="primary" to={`/accounts/${id}/manage/virtual/create`} aria-label="Add virtual account">Add</IconLinkButton>}
+                striped
+                hover
+            >
                 <thead>
                     <tr>
                         <th>Name</th>
