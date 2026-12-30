@@ -6,17 +6,15 @@ import { TransactionSplit as TransactionSplitPanel } from "./TransactionSplit";
 
 export const TransactionSplits: React.FC<TransactionSplitsProps> = ({transaction, onChange}) => {
 
-    const nextKey = useRef(0);
-    const keyed = (split: TransactionSplit): KeyedSplit => ({ key: nextKey.current++, split });
-
-    const [rows, setRows] = useState<KeyedSplit[]>(() => (transaction.splits ?? []).map(keyed));
+    const [rows, setRows] = useState<KeyedSplit[]>(() => (transaction.splits ?? []).map((split, key) => ({ key, split })));
+    const nextKey = useRef(rows.length);
 
     useEffect(() => {
         onChange(rows.map(r => r.split));
     },[rows]);
 
     const addSplit = (split: TransactionSplit) => {
-        setRows([...rows, keyed(split)]);
+        setRows([...rows, { key: nextKey.current++, split }]);
     }
 
     const splitChanged = (key: number, split: TransactionSplit) => {
