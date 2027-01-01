@@ -39,7 +39,7 @@ export const GroupForm: React.FC<GroupFormProps> = ({ group }) => {
     }
 
     const verb = group?.id === emptyGuid ? "Add" : "Manage";
-    const breadcrumb: NavItem[] = !group ? [] : group?.id === emptyGuid ? [{ text: "Add Group", route: "/groups/create" }] : [{ text: group?.name, route: `/groups/${group?.id}/manage` }];
+    const breadcrumb: NavItem[] = !group ? [] : group?.id === emptyGuid ? [{ text: "Add Group", route: "/groups/add" }] : [{ text: group?.name, route: `/groups/${group?.id}/manage` }];
 
     const form = useForm<Group>({ defaultValues: group });
 

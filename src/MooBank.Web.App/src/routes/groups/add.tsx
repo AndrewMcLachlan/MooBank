@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { emptyGroup } from "models/groups";
 import { GroupForm } from "./-components/GroupForm";
 
-export const Route = createFileRoute("/groups/create")({
+export const Route = createFileRoute("/groups/add")({
     component: CreateGroup,
 });
 

@@ -15,16 +15,16 @@ import { Route as ProfileRouteImport } from "./routes/profile"
 import { Route as SettingsRouteRouteImport } from "./routes/settings/route"
 import { Route as AccountsIndexRouteImport } from "./routes/accounts/index"
 import { Route as AccountsIdRouteRouteImport } from "./routes/accounts/$id/route"
-import { Route as AccountsCreateRouteImport } from "./routes/accounts/create"
+import { Route as AccountsAddRouteImport } from "./routes/accounts/add"
 import { Route as AssetsIdRouteRouteImport } from "./routes/assets/$id/route"
-import { Route as AssetsCreateRouteImport } from "./routes/assets/create"
+import { Route as AssetsAddRouteImport } from "./routes/assets/add"
 import { Route as BillsIndexRouteImport } from "./routes/bills/index"
 import { Route as BillsIdRouteImport } from "./routes/bills/$id"
 import { Route as BudgetIndexRouteImport } from "./routes/budget/index"
 import { Route as BudgetYearRouteImport } from "./routes/budget/$year"
 import { Route as FamilyIndexRouteImport } from "./routes/family/index"
 import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
-import { Route as GroupsCreateRouteImport } from "./routes/groups/create"
+import { Route as GroupsAddRouteImport } from "./routes/groups/add"
 import { Route as PerformanceIndexRouteImport } from "./routes/performance/index"
 import { Route as PlanningIndexRouteImport } from "./routes/planning/index"
 import { Route as PlanningForecastRouteImport } from "./routes/planning/forecast"
@@ -32,7 +32,7 @@ import { Route as PlanningRetirementRouteImport } from "./routes/planning/retire
 import { Route as SearchIndexRouteImport } from "./routes/search/index"
 import { Route as SettingsIndexRouteImport } from "./routes/settings/index"
 import { Route as SharesIdRouteRouteImport } from "./routes/shares/$id/route"
-import { Route as SharesCreateRouteImport } from "./routes/shares/create"
+import { Route as SharesAddRouteImport } from "./routes/shares/add"
 import { Route as TagsIndexRouteImport } from "./routes/tags/index"
 import { Route as TagsVisualiserRouteImport } from "./routes/tags/visualiser"
 import { Route as AccountsIdIndexRouteImport } from "./routes/accounts/$id/index"
@@ -42,7 +42,7 @@ import { Route as AccountsIdTransactionsRouteImport } from "./routes/accounts/$i
 import { Route as AssetsIdIndexRouteImport } from "./routes/assets/$id/index"
 import { Route as AssetsIdManageRouteImport } from "./routes/assets/$id/manage"
 import { Route as BillsAccountsIndexRouteImport } from "./routes/bills/accounts/index"
-import { Route as BillsAccountsCreateRouteImport } from "./routes/bills/accounts/create"
+import { Route as BillsAccountsAddRouteImport } from "./routes/bills/accounts/add"
 import { Route as BudgetReportIndexRouteImport } from "./routes/budget/report/index"
 import { Route as GroupsIdManageRouteImport } from "./routes/groups/$id/manage"
 import { Route as SettingsFamiliesIndexRouteImport } from "./routes/settings/families/index"
@@ -77,9 +77,9 @@ import { Route as SharesIdReportsIndexRouteImport } from "./routes/shares/$id/re
 import { Route as SharesIdReportsValueRouteImport } from "./routes/shares/$id/reports/value"
 import { Route as SharesIdTransactionsIndexRouteImport } from "./routes/shares/$id/transactions/index"
 import { Route as SharesIdTransactionsAddRouteImport } from "./routes/shares/$id/transactions/add"
-import { Route as AccountsIdManageBankCreateRouteImport } from "./routes/accounts/$id/manage/bank.create"
+import { Route as AccountsIdManageBankAddRouteImport } from "./routes/accounts/$id/manage/bank.add"
 import { Route as AccountsIdManageVirtualVirtualIdRouteImport } from "./routes/accounts/$id/manage/virtual.$virtualId"
-import { Route as AccountsIdManageVirtualCreateRouteImport } from "./routes/accounts/$id/manage/virtual.create"
+import { Route as AccountsIdManageVirtualAddRouteImport } from "./routes/accounts/$id/manage/virtual.add"
 import { Route as AccountsIdReportsBreakdownIndexRouteImport } from "./routes/accounts/$id/reports/breakdown/index"
 import { Route as AccountsIdReportsBreakdownTagIdRouteImport } from "./routes/accounts/$id/reports/breakdown/$tagId"
 import { Route as AccountsIdReportsTagTrendIndexRouteImport } from "./routes/accounts/$id/reports/tag-trend/index"
@@ -118,9 +118,9 @@ const AccountsIdRouteRoute = AccountsIdRouteRouteImport.update({
   path: "/accounts/$id",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AccountsCreateRoute = AccountsCreateRouteImport.update({
-  id: "/accounts/create",
-  path: "/accounts/create",
+const AccountsAddRoute = AccountsAddRouteImport.update({
+  id: "/accounts/add",
+  path: "/accounts/add",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssetsIdRouteRoute = AssetsIdRouteRouteImport.update({
@@ -128,9 +128,9 @@ const AssetsIdRouteRoute = AssetsIdRouteRouteImport.update({
   path: "/assets/$id",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AssetsCreateRoute = AssetsCreateRouteImport.update({
-  id: "/assets/create",
-  path: "/assets/create",
+const AssetsAddRoute = AssetsAddRouteImport.update({
+  id: "/assets/add",
+  path: "/assets/add",
   getParentRoute: () => rootRouteImport,
 } as any)
 const BillsIndexRoute = BillsIndexRouteImport.update({
@@ -163,9 +163,9 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
   path: "/groups/",
   getParentRoute: () => rootRouteImport,
 } as any)
-const GroupsCreateRoute = GroupsCreateRouteImport.update({
-  id: "/groups/create",
-  path: "/groups/create",
+const GroupsAddRoute = GroupsAddRouteImport.update({
+  id: "/groups/add",
+  path: "/groups/add",
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerformanceIndexRoute = PerformanceIndexRouteImport.update({
@@ -203,9 +203,9 @@ const SharesIdRouteRoute = SharesIdRouteRouteImport.update({
   path: "/shares/$id",
   getParentRoute: () => rootRouteImport,
 } as any)
-const SharesCreateRoute = SharesCreateRouteImport.update({
-  id: "/shares/create",
-  path: "/shares/create",
+const SharesAddRoute = SharesAddRouteImport.update({
+  id: "/shares/add",
+  path: "/shares/add",
   getParentRoute: () => rootRouteImport,
 } as any)
 const TagsIndexRoute = TagsIndexRouteImport.update({
@@ -253,9 +253,9 @@ const BillsAccountsIndexRoute = BillsAccountsIndexRouteImport.update({
   path: "/bills/accounts/",
   getParentRoute: () => rootRouteImport,
 } as any)
-const BillsAccountsCreateRoute = BillsAccountsCreateRouteImport.update({
-  id: "/bills/accounts/create",
-  path: "/bills/accounts/create",
+const BillsAccountsAddRoute = BillsAccountsAddRouteImport.update({
+  id: "/bills/accounts/add",
+  path: "/bills/accounts/add",
   getParentRoute: () => rootRouteImport,
 } as any)
 const BudgetReportIndexRoute = BudgetReportIndexRouteImport.update({
@@ -439,22 +439,21 @@ const SharesIdTransactionsAddRoute = SharesIdTransactionsAddRouteImport.update({
   path: "/transactions/add",
   getParentRoute: () => SharesIdRouteRoute,
 } as any)
-const AccountsIdManageBankCreateRoute =
-  AccountsIdManageBankCreateRouteImport.update({
-    id: "/manage/bank/create",
-    path: "/manage/bank/create",
-    getParentRoute: () => AccountsIdRouteRoute,
-  } as any)
+const AccountsIdManageBankAddRoute = AccountsIdManageBankAddRouteImport.update({
+  id: "/manage/bank/add",
+  path: "/manage/bank/add",
+  getParentRoute: () => AccountsIdRouteRoute,
+} as any)
 const AccountsIdManageVirtualVirtualIdRoute =
   AccountsIdManageVirtualVirtualIdRouteImport.update({
     id: "/manage/virtual/$virtualId",
     path: "/manage/virtual/$virtualId",
     getParentRoute: () => AccountsIdRouteRoute,
   } as any)
-const AccountsIdManageVirtualCreateRoute =
-  AccountsIdManageVirtualCreateRouteImport.update({
-    id: "/manage/virtual/create",
-    path: "/manage/virtual/create",
+const AccountsIdManageVirtualAddRoute =
+  AccountsIdManageVirtualAddRouteImport.update({
+    id: "/manage/virtual/add",
+    path: "/manage/virtual/add",
     getParentRoute: () => AccountsIdRouteRoute,
   } as any)
 const AccountsIdReportsBreakdownIndexRoute =
@@ -508,14 +507,14 @@ export interface FileRoutesByFullPath {
   "/accounts/$id": typeof AccountsIdRouteRouteWithChildren
   "/assets/$id": typeof AssetsIdRouteRouteWithChildren
   "/shares/$id": typeof SharesIdRouteRouteWithChildren
-  "/accounts/create": typeof AccountsCreateRoute
-  "/assets/create": typeof AssetsCreateRoute
+  "/accounts/add": typeof AccountsAddRoute
+  "/assets/add": typeof AssetsAddRoute
   "/bills/$id": typeof BillsIdRoute
   "/budget/$year": typeof BudgetYearRoute
-  "/groups/create": typeof GroupsCreateRoute
+  "/groups/add": typeof GroupsAddRoute
   "/planning/forecast": typeof PlanningForecastRoute
   "/planning/retirement": typeof PlanningRetirementRoute
-  "/shares/create": typeof SharesCreateRoute
+  "/shares/add": typeof SharesAddRoute
   "/tags/visualiser": typeof TagsVisualiserRoute
   "/accounts/": typeof AccountsIndexRoute
   "/bills/": typeof BillsIndexRoute
@@ -532,7 +531,7 @@ export interface FileRoutesByFullPath {
   "/accounts/$id/rules": typeof AccountsIdRulesRoute
   "/accounts/$id/transactions": typeof AccountsIdTransactionsRoute
   "/assets/$id/manage": typeof AssetsIdManageRoute
-  "/bills/accounts/create": typeof BillsAccountsCreateRoute
+  "/bills/accounts/add": typeof BillsAccountsAddRoute
   "/groups/$id/manage": typeof GroupsIdManageRoute
   "/settings/families/$id": typeof SettingsFamiliesIdRoute
   "/settings/families/add": typeof SettingsFamiliesAddRoute
@@ -569,9 +568,9 @@ export interface FileRoutesByFullPath {
   "/budget/report/$year/": typeof BudgetReportYearIndexRoute
   "/shares/$id/reports/": typeof SharesIdReportsIndexRoute
   "/shares/$id/transactions/": typeof SharesIdTransactionsIndexRoute
-  "/accounts/$id/manage/bank/create": typeof AccountsIdManageBankCreateRoute
+  "/accounts/$id/manage/bank/add": typeof AccountsIdManageBankAddRoute
   "/accounts/$id/manage/virtual/$virtualId": typeof AccountsIdManageVirtualVirtualIdRoute
-  "/accounts/$id/manage/virtual/create": typeof AccountsIdManageVirtualCreateRoute
+  "/accounts/$id/manage/virtual/add": typeof AccountsIdManageVirtualAddRoute
   "/accounts/$id/reports/breakdown/$tagId": typeof AccountsIdReportsBreakdownTagIdRoute
   "/accounts/$id/reports/tag-trend/$tagId": typeof AccountsIdReportsTagTrendTagIdRoute
   "/accounts/$id/virtual/$virtualId/manage": typeof AccountsIdVirtualVirtualIdManageRoute
@@ -584,14 +583,14 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/$": typeof SplatRoute
   "/profile": typeof ProfileRoute
-  "/accounts/create": typeof AccountsCreateRoute
-  "/assets/create": typeof AssetsCreateRoute
+  "/accounts/add": typeof AccountsAddRoute
+  "/assets/add": typeof AssetsAddRoute
   "/bills/$id": typeof BillsIdRoute
   "/budget/$year": typeof BudgetYearRoute
-  "/groups/create": typeof GroupsCreateRoute
+  "/groups/add": typeof GroupsAddRoute
   "/planning/forecast": typeof PlanningForecastRoute
   "/planning/retirement": typeof PlanningRetirementRoute
-  "/shares/create": typeof SharesCreateRoute
+  "/shares/add": typeof SharesAddRoute
   "/tags/visualiser": typeof TagsVisualiserRoute
   "/accounts": typeof AccountsIndexRoute
   "/bills": typeof BillsIndexRoute
@@ -606,7 +605,7 @@ export interface FileRoutesByTo {
   "/accounts/$id/rules": typeof AccountsIdRulesRoute
   "/accounts/$id/transactions": typeof AccountsIdTransactionsRoute
   "/assets/$id/manage": typeof AssetsIdManageRoute
-  "/bills/accounts/create": typeof BillsAccountsCreateRoute
+  "/bills/accounts/add": typeof BillsAccountsAddRoute
   "/groups/$id/manage": typeof GroupsIdManageRoute
   "/settings/families/$id": typeof SettingsFamiliesIdRoute
   "/settings/families/add": typeof SettingsFamiliesAddRoute
@@ -641,9 +640,9 @@ export interface FileRoutesByTo {
   "/budget/report/$year": typeof BudgetReportYearIndexRoute
   "/shares/$id/reports": typeof SharesIdReportsIndexRoute
   "/shares/$id/transactions": typeof SharesIdTransactionsIndexRoute
-  "/accounts/$id/manage/bank/create": typeof AccountsIdManageBankCreateRoute
+  "/accounts/$id/manage/bank/add": typeof AccountsIdManageBankAddRoute
   "/accounts/$id/manage/virtual/$virtualId": typeof AccountsIdManageVirtualVirtualIdRoute
-  "/accounts/$id/manage/virtual/create": typeof AccountsIdManageVirtualCreateRoute
+  "/accounts/$id/manage/virtual/add": typeof AccountsIdManageVirtualAddRoute
   "/accounts/$id/reports/breakdown/$tagId": typeof AccountsIdReportsBreakdownTagIdRoute
   "/accounts/$id/reports/tag-trend/$tagId": typeof AccountsIdReportsTagTrendTagIdRoute
   "/accounts/$id/virtual/$virtualId/manage": typeof AccountsIdVirtualVirtualIdManageRoute
@@ -661,14 +660,14 @@ export interface FileRoutesById {
   "/accounts/$id": typeof AccountsIdRouteRouteWithChildren
   "/assets/$id": typeof AssetsIdRouteRouteWithChildren
   "/shares/$id": typeof SharesIdRouteRouteWithChildren
-  "/accounts/create": typeof AccountsCreateRoute
-  "/assets/create": typeof AssetsCreateRoute
+  "/accounts/add": typeof AccountsAddRoute
+  "/assets/add": typeof AssetsAddRoute
   "/bills/$id": typeof BillsIdRoute
   "/budget/$year": typeof BudgetYearRoute
-  "/groups/create": typeof GroupsCreateRoute
+  "/groups/add": typeof GroupsAddRoute
   "/planning/forecast": typeof PlanningForecastRoute
   "/planning/retirement": typeof PlanningRetirementRoute
-  "/shares/create": typeof SharesCreateRoute
+  "/shares/add": typeof SharesAddRoute
   "/tags/visualiser": typeof TagsVisualiserRoute
   "/accounts/": typeof AccountsIndexRoute
   "/bills/": typeof BillsIndexRoute
@@ -685,7 +684,7 @@ export interface FileRoutesById {
   "/accounts/$id/rules": typeof AccountsIdRulesRoute
   "/accounts/$id/transactions": typeof AccountsIdTransactionsRoute
   "/assets/$id/manage": typeof AssetsIdManageRoute
-  "/bills/accounts/create": typeof BillsAccountsCreateRoute
+  "/bills/accounts/add": typeof BillsAccountsAddRoute
   "/groups/$id/manage": typeof GroupsIdManageRoute
   "/settings/families/$id": typeof SettingsFamiliesIdRoute
   "/settings/families/add": typeof SettingsFamiliesAddRoute
@@ -722,9 +721,9 @@ export interface FileRoutesById {
   "/budget/report/$year/": typeof BudgetReportYearIndexRoute
   "/shares/$id/reports/": typeof SharesIdReportsIndexRoute
   "/shares/$id/transactions/": typeof SharesIdTransactionsIndexRoute
-  "/accounts/$id/manage/bank/create": typeof AccountsIdManageBankCreateRoute
+  "/accounts/$id/manage/bank/add": typeof AccountsIdManageBankAddRoute
   "/accounts/$id/manage/virtual/$virtualId": typeof AccountsIdManageVirtualVirtualIdRoute
-  "/accounts/$id/manage/virtual/create": typeof AccountsIdManageVirtualCreateRoute
+  "/accounts/$id/manage/virtual/add": typeof AccountsIdManageVirtualAddRoute
   "/accounts/$id/reports/breakdown/$tagId": typeof AccountsIdReportsBreakdownTagIdRoute
   "/accounts/$id/reports/tag-trend/$tagId": typeof AccountsIdReportsTagTrendTagIdRoute
   "/accounts/$id/virtual/$virtualId/manage": typeof AccountsIdVirtualVirtualIdManageRoute
@@ -743,14 +742,14 @@ export interface FileRouteTypes {
     | "/accounts/$id"
     | "/assets/$id"
     | "/shares/$id"
-    | "/accounts/create"
-    | "/assets/create"
+    | "/accounts/add"
+    | "/assets/add"
     | "/bills/$id"
     | "/budget/$year"
-    | "/groups/create"
+    | "/groups/add"
     | "/planning/forecast"
     | "/planning/retirement"
-    | "/shares/create"
+    | "/shares/add"
     | "/tags/visualiser"
     | "/accounts/"
     | "/bills/"
@@ -767,7 +766,7 @@ export interface FileRouteTypes {
     | "/accounts/$id/rules"
     | "/accounts/$id/transactions"
     | "/assets/$id/manage"
-    | "/bills/accounts/create"
+    | "/bills/accounts/add"
     | "/groups/$id/manage"
     | "/settings/families/$id"
     | "/settings/families/add"
@@ -804,9 +803,9 @@ export interface FileRouteTypes {
     | "/budget/report/$year/"
     | "/shares/$id/reports/"
     | "/shares/$id/transactions/"
-    | "/accounts/$id/manage/bank/create"
+    | "/accounts/$id/manage/bank/add"
     | "/accounts/$id/manage/virtual/$virtualId"
-    | "/accounts/$id/manage/virtual/create"
+    | "/accounts/$id/manage/virtual/add"
     | "/accounts/$id/reports/breakdown/$tagId"
     | "/accounts/$id/reports/tag-trend/$tagId"
     | "/accounts/$id/virtual/$virtualId/manage"
@@ -819,14 +818,14 @@ export interface FileRouteTypes {
     | "/"
     | "/$"
     | "/profile"
-    | "/accounts/create"
-    | "/assets/create"
+    | "/accounts/add"
+    | "/assets/add"
     | "/bills/$id"
     | "/budget/$year"
-    | "/groups/create"
+    | "/groups/add"
     | "/planning/forecast"
     | "/planning/retirement"
-    | "/shares/create"
+    | "/shares/add"
     | "/tags/visualiser"
     | "/accounts"
     | "/bills"
@@ -841,7 +840,7 @@ export interface FileRouteTypes {
     | "/accounts/$id/rules"
     | "/accounts/$id/transactions"
     | "/assets/$id/manage"
-    | "/bills/accounts/create"
+    | "/bills/accounts/add"
     | "/groups/$id/manage"
     | "/settings/families/$id"
     | "/settings/families/add"
@@ -876,9 +875,9 @@ export interface FileRouteTypes {
     | "/budget/report/$year"
     | "/shares/$id/reports"
     | "/shares/$id/transactions"
-    | "/accounts/$id/manage/bank/create"
+    | "/accounts/$id/manage/bank/add"
     | "/accounts/$id/manage/virtual/$virtualId"
-    | "/accounts/$id/manage/virtual/create"
+    | "/accounts/$id/manage/virtual/add"
     | "/accounts/$id/reports/breakdown/$tagId"
     | "/accounts/$id/reports/tag-trend/$tagId"
     | "/accounts/$id/virtual/$virtualId/manage"
@@ -895,14 +894,14 @@ export interface FileRouteTypes {
     | "/accounts/$id"
     | "/assets/$id"
     | "/shares/$id"
-    | "/accounts/create"
-    | "/assets/create"
+    | "/accounts/add"
+    | "/assets/add"
     | "/bills/$id"
     | "/budget/$year"
-    | "/groups/create"
+    | "/groups/add"
     | "/planning/forecast"
     | "/planning/retirement"
-    | "/shares/create"
+    | "/shares/add"
     | "/tags/visualiser"
     | "/accounts/"
     | "/bills/"
@@ -919,7 +918,7 @@ export interface FileRouteTypes {
     | "/accounts/$id/rules"
     | "/accounts/$id/transactions"
     | "/assets/$id/manage"
-    | "/bills/accounts/create"
+    | "/bills/accounts/add"
     | "/groups/$id/manage"
     | "/settings/families/$id"
     | "/settings/families/add"
@@ -956,9 +955,9 @@ export interface FileRouteTypes {
     | "/budget/report/$year/"
     | "/shares/$id/reports/"
     | "/shares/$id/transactions/"
-    | "/accounts/$id/manage/bank/create"
+    | "/accounts/$id/manage/bank/add"
     | "/accounts/$id/manage/virtual/$virtualId"
-    | "/accounts/$id/manage/virtual/create"
+    | "/accounts/$id/manage/virtual/add"
     | "/accounts/$id/reports/breakdown/$tagId"
     | "/accounts/$id/reports/tag-trend/$tagId"
     | "/accounts/$id/virtual/$virtualId/manage"
@@ -976,14 +975,14 @@ export interface RootRouteChildren {
   AccountsIdRouteRoute: typeof AccountsIdRouteRouteWithChildren
   AssetsIdRouteRoute: typeof AssetsIdRouteRouteWithChildren
   SharesIdRouteRoute: typeof SharesIdRouteRouteWithChildren
-  AccountsCreateRoute: typeof AccountsCreateRoute
-  AssetsCreateRoute: typeof AssetsCreateRoute
+  AccountsAddRoute: typeof AccountsAddRoute
+  AssetsAddRoute: typeof AssetsAddRoute
   BillsIdRoute: typeof BillsIdRoute
   BudgetYearRoute: typeof BudgetYearRoute
-  GroupsCreateRoute: typeof GroupsCreateRoute
+  GroupsAddRoute: typeof GroupsAddRoute
   PlanningForecastRoute: typeof PlanningForecastRoute
   PlanningRetirementRoute: typeof PlanningRetirementRoute
-  SharesCreateRoute: typeof SharesCreateRoute
+  SharesAddRoute: typeof SharesAddRoute
   TagsVisualiserRoute: typeof TagsVisualiserRoute
   AccountsIndexRoute: typeof AccountsIndexRoute
   BillsIndexRoute: typeof BillsIndexRoute
@@ -994,7 +993,7 @@ export interface RootRouteChildren {
   PlanningIndexRoute: typeof PlanningIndexRoute
   SearchIndexRoute: typeof SearchIndexRoute
   TagsIndexRoute: typeof TagsIndexRoute
-  BillsAccountsCreateRoute: typeof BillsAccountsCreateRoute
+  BillsAccountsAddRoute: typeof BillsAccountsAddRoute
   GroupsIdManageRoute: typeof GroupsIdManageRoute
   BillsAccountsIndexRoute: typeof BillsAccountsIndexRoute
   BudgetReportIndexRoute: typeof BudgetReportIndexRoute
@@ -1049,11 +1048,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AccountsIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/accounts/create": {
-      id: "/accounts/create"
-      path: "/accounts/create"
-      fullPath: "/accounts/create"
-      preLoaderRoute: typeof AccountsCreateRouteImport
+    "/accounts/add": {
+      id: "/accounts/add"
+      path: "/accounts/add"
+      fullPath: "/accounts/add"
+      preLoaderRoute: typeof AccountsAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/assets/$id": {
@@ -1063,11 +1062,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AssetsIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/assets/create": {
-      id: "/assets/create"
-      path: "/assets/create"
-      fullPath: "/assets/create"
-      preLoaderRoute: typeof AssetsCreateRouteImport
+    "/assets/add": {
+      id: "/assets/add"
+      path: "/assets/add"
+      fullPath: "/assets/add"
+      preLoaderRoute: typeof AssetsAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/bills/": {
@@ -1112,11 +1111,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof GroupsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/groups/create": {
-      id: "/groups/create"
-      path: "/groups/create"
-      fullPath: "/groups/create"
-      preLoaderRoute: typeof GroupsCreateRouteImport
+    "/groups/add": {
+      id: "/groups/add"
+      path: "/groups/add"
+      fullPath: "/groups/add"
+      preLoaderRoute: typeof GroupsAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/performance/": {
@@ -1168,11 +1167,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof SharesIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/shares/create": {
-      id: "/shares/create"
-      path: "/shares/create"
-      fullPath: "/shares/create"
-      preLoaderRoute: typeof SharesCreateRouteImport
+    "/shares/add": {
+      id: "/shares/add"
+      path: "/shares/add"
+      fullPath: "/shares/add"
+      preLoaderRoute: typeof SharesAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/tags/": {
@@ -1238,11 +1237,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof BillsAccountsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/bills/accounts/create": {
-      id: "/bills/accounts/create"
-      path: "/bills/accounts/create"
-      fullPath: "/bills/accounts/create"
-      preLoaderRoute: typeof BillsAccountsCreateRouteImport
+    "/bills/accounts/add": {
+      id: "/bills/accounts/add"
+      path: "/bills/accounts/add"
+      fullPath: "/bills/accounts/add"
+      preLoaderRoute: typeof BillsAccountsAddRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/budget/report/": {
@@ -1483,11 +1482,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof SharesIdTransactionsAddRouteImport
       parentRoute: typeof SharesIdRouteRoute
     }
-    "/accounts/$id/manage/bank/create": {
-      id: "/accounts/$id/manage/bank/create"
-      path: "/manage/bank/create"
-      fullPath: "/accounts/$id/manage/bank/create"
-      preLoaderRoute: typeof AccountsIdManageBankCreateRouteImport
+    "/accounts/$id/manage/bank/add": {
+      id: "/accounts/$id/manage/bank/add"
+      path: "/manage/bank/add"
+      fullPath: "/accounts/$id/manage/bank/add"
+      preLoaderRoute: typeof AccountsIdManageBankAddRouteImport
       parentRoute: typeof AccountsIdRouteRoute
     }
     "/accounts/$id/manage/virtual/$virtualId": {
@@ -1497,11 +1496,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AccountsIdManageVirtualVirtualIdRouteImport
       parentRoute: typeof AccountsIdRouteRoute
     }
-    "/accounts/$id/manage/virtual/create": {
-      id: "/accounts/$id/manage/virtual/create"
-      path: "/manage/virtual/create"
-      fullPath: "/accounts/$id/manage/virtual/create"
-      preLoaderRoute: typeof AccountsIdManageVirtualCreateRouteImport
+    "/accounts/$id/manage/virtual/add": {
+      id: "/accounts/$id/manage/virtual/add"
+      path: "/manage/virtual/add"
+      fullPath: "/accounts/$id/manage/virtual/add"
+      preLoaderRoute: typeof AccountsIdManageVirtualAddRouteImport
       parentRoute: typeof AccountsIdRouteRoute
     }
     "/accounts/$id/reports/breakdown/": {
@@ -1668,9 +1667,9 @@ interface AccountsIdRouteRouteChildren {
   AccountsIdIndexRoute: typeof AccountsIdIndexRoute
   AccountsIdVirtualVirtualIdRouteRoute: typeof AccountsIdVirtualVirtualIdRouteRouteWithChildren
   AccountsIdManageIndexRoute: typeof AccountsIdManageIndexRoute
-  AccountsIdManageBankCreateRoute: typeof AccountsIdManageBankCreateRoute
+  AccountsIdManageBankAddRoute: typeof AccountsIdManageBankAddRoute
   AccountsIdManageVirtualVirtualIdRoute: typeof AccountsIdManageVirtualVirtualIdRoute
-  AccountsIdManageVirtualCreateRoute: typeof AccountsIdManageVirtualCreateRoute
+  AccountsIdManageVirtualAddRoute: typeof AccountsIdManageVirtualAddRoute
 }
 
 const AccountsIdRouteRouteChildren: AccountsIdRouteRouteChildren = {
@@ -1681,9 +1680,9 @@ const AccountsIdRouteRouteChildren: AccountsIdRouteRouteChildren = {
   AccountsIdVirtualVirtualIdRouteRoute:
     AccountsIdVirtualVirtualIdRouteRouteWithChildren,
   AccountsIdManageIndexRoute: AccountsIdManageIndexRoute,
-  AccountsIdManageBankCreateRoute: AccountsIdManageBankCreateRoute,
+  AccountsIdManageBankAddRoute: AccountsIdManageBankAddRoute,
   AccountsIdManageVirtualVirtualIdRoute: AccountsIdManageVirtualVirtualIdRoute,
-  AccountsIdManageVirtualCreateRoute: AccountsIdManageVirtualCreateRoute,
+  AccountsIdManageVirtualAddRoute: AccountsIdManageVirtualAddRoute,
 }
 
 const AccountsIdRouteRouteWithChildren = AccountsIdRouteRoute._addFileChildren(
@@ -1745,14 +1744,14 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsIdRouteRoute: AccountsIdRouteRouteWithChildren,
   AssetsIdRouteRoute: AssetsIdRouteRouteWithChildren,
   SharesIdRouteRoute: SharesIdRouteRouteWithChildren,
-  AccountsCreateRoute: AccountsCreateRoute,
-  AssetsCreateRoute: AssetsCreateRoute,
+  AccountsAddRoute: AccountsAddRoute,
+  AssetsAddRoute: AssetsAddRoute,
   BillsIdRoute: BillsIdRoute,
   BudgetYearRoute: BudgetYearRoute,
-  GroupsCreateRoute: GroupsCreateRoute,
+  GroupsAddRoute: GroupsAddRoute,
   PlanningForecastRoute: PlanningForecastRoute,
   PlanningRetirementRoute: PlanningRetirementRoute,
-  SharesCreateRoute: SharesCreateRoute,
+  SharesAddRoute: SharesAddRoute,
   TagsVisualiserRoute: TagsVisualiserRoute,
   AccountsIndexRoute: AccountsIndexRoute,
   BillsIndexRoute: BillsIndexRoute,
@@ -1763,7 +1762,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanningIndexRoute: PlanningIndexRoute,
   SearchIndexRoute: SearchIndexRoute,
   TagsIndexRoute: TagsIndexRoute,
-  BillsAccountsCreateRoute: BillsAccountsCreateRoute,
+  BillsAccountsAddRoute: BillsAccountsAddRoute,
   GroupsIdManageRoute: GroupsIdManageRoute,
   BillsAccountsIndexRoute: BillsAccountsIndexRoute,
   BudgetReportIndexRoute: BudgetReportIndexRoute,

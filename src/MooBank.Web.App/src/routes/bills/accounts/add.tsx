@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "@andrewmclachlan/moo-app";
 import { BillAccountForm } from "../-components/BillAccountForm";
 
-export const Route = createFileRoute("/bills/accounts/create")({
+export const Route = createFileRoute("/bills/accounts/add")({
     component: CreateBillAccount,
 });
 
 function CreateBillAccount() {
 
     return (
-        <Page title="Add Utility Account" breadcrumbs={[{ text: "Utilities", route: "/bills" }, { text: "Add Account", route: "/bills/accounts/create" }]}>
+        <Page title="Add Utility Account" breadcrumbs={[{ text: "Utilities", route: "/bills" }, { text: "Add Account", route: "/bills/accounts/add" }]}>
             <BillAccountForm />
         </Page>
     );

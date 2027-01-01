@@ -69,7 +69,7 @@ function BillAccountSummaries() {
             ) : availableTypes.length === 0 ? (
                 <Section>
                     <p className="empty-state">No utility accounts found. Add an account to get started.</p>
-                    <IconButton badge onClick={() => navigate({ to: "/bills/accounts/create" })} icon="plus">Add Account</IconButton>
+                    <IconButton badge onClick={() => navigate({ to: "/bills/accounts/add" })} icon="plus">Add Account</IconButton>
                 </Section>
             ) : (
                 <Tabs activeKey={activeTab} onSelect={(k) => selectTab(k as UtilityType)} >

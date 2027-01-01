@@ -8,7 +8,7 @@ export interface CreateAccountSearch {
     type?: AccountType;
 }
 
-export const Route = createFileRoute("/accounts/create")({
+export const Route = createFileRoute("/accounts/add")({
     validateSearch: (search: Record<string, unknown>): CreateAccountSearch => ({
         type: AccountTypes.find(t => t !== "NotSet" && t === search.type),
     }),
@@ -25,7 +25,7 @@ function CreateAccount() {
     const { type } = Route.useSearch();
 
     return (
-        <Page title="Add Account" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Account", route: "/accounts/create" }]}>
+        <Page title="Add Account" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Account", route: "/accounts/add" }]}>
             <AccountForm accountType={type} />
         </Page>
     );

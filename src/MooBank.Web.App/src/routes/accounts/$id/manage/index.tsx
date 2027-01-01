@@ -80,7 +80,7 @@ function ManageAccount() {
             {showReprocessModal && <ReprocessModal instrumentId={account?.id ?? id} onClose={() => setShowReprocessModal(false)} />}
             <SectionTable
                 header="Bank Accounts"
-                headerActions={<IconLinkButton icon="plus" size="sm" variant="primary" to={`/accounts/${id}/manage/bank/create`} aria-label="Add bank account">Add</IconLinkButton>}
+                headerActions={<IconLinkButton icon="plus" size="sm" variant="primary" to={`/accounts/${id}/manage/bank/add`} aria-label="Add bank account">Add</IconLinkButton>}
                 striped
                 hover
             >
@@ -102,7 +102,7 @@ function ManageAccount() {
             </SectionTable>
             <SectionTable
                 header="Virtual Accounts"
-                headerActions={<IconLinkButton icon="plus" size="sm" variant="primary" to={`/accounts/${id}/manage/virtual/create`} aria-label="Add virtual account">Add</IconLinkButton>}
+                headerActions={<IconLinkButton icon="plus" size="sm" variant="primary" to={`/accounts/${id}/manage/virtual/add`} aria-label="Add virtual account">Add</IconLinkButton>}
                 striped
                 hover
             >
