@@ -10,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { GroupSelector } from "components/GroupSelector";
 import { CurrencyInput } from "components";
 
-export const Route = createFileRoute("/assets/create")({
+export const Route = createFileRoute("/assets/add")({
     component: CreateAsset,
 });
 
@@ -30,7 +30,7 @@ function CreateAsset() {
     const form = useForm<NewAsset>();
 
     return (
-        <Page title="Create Asset" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Create Asset", route: "/assets/create" }]}>
+        <Page title="Add Asset" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Asset", route: "/assets/add" }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name">
                     <Form.Label>Name</Form.Label>

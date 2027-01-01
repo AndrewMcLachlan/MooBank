@@ -9,7 +9,7 @@ import type { CreateVirtualInstrument } from "api/types.gen";
 import { useCreateVirtualInstrument } from "routes/accounts/-hooks/useCreateVirtualInstrument";
 import { AccountPage, CurrencyInput, useAccount } from "components";
 
-export const Route = createFileRoute("/accounts/$id/manage/virtual/create")({
+export const Route = createFileRoute("/accounts/$id/manage/virtual/add")({
     component: CreateVirtualAccount,
 });
 
@@ -33,7 +33,7 @@ function CreateVirtualAccount() {
     const selectedController = form.watch("controller");
 
     return (
-        <AccountPage title="Create Virtual Account" breadcrumbs={[{ text: "Manage", route: `/accounts/${parentAccount?.id}/manage` }, { text: "Create Virtual Account", route: `/accounts/${parentAccount?.id}/manage/virtual/create` }]}>
+        <AccountPage title="Add Virtual Account" breadcrumbs={[{ text: "Manage", route: `/accounts/${parentAccount?.id}/manage` }, { text: "Add Virtual Account", route: `/accounts/${parentAccount?.id}/manage/virtual/add` }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name" >
                     <Form.Label>Name</Form.Label>

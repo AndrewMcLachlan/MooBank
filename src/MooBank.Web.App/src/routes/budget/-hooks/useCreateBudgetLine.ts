@@ -14,7 +14,7 @@ export const useCreateBudgetLine = () => {
     });
 
     const create = (year: number, budgetLine: BudgetLine) => {
-        toast.promise(mutateAsync({ body: budgetLine, path: { year } }), { pending: "Creating budget line", success: "Budget line created", error: "Failed to create budget line" });
+        toast.promise(mutateAsync({ body: budgetLine, path: { year } }), { pending: "Adding budget line", success: "Budget line added", error: "Failed to add budget line" });
     };
 
     return create;

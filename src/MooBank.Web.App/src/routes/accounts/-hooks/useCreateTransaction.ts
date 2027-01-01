@@ -20,7 +20,7 @@ export const useCreateTransaction = () => {
 
     return {
         mutateAsync: (accountId: string, transaction: CreateTransaction) =>
-            toast.promise(mutateAsync({ body: transaction as any, path: { instrumentId: accountId } } as any), { pending: "Creating transaction", success: "Transaction created", error: "Failed to create transaction" }),
+            toast.promise(mutateAsync({ body: transaction as any, path: { instrumentId: accountId } } as any), { pending: "Adding transaction", success: "Transaction added", error: "Failed to add transaction" }),
         ...rest,
     };
 }

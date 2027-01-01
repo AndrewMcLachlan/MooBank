@@ -115,7 +115,7 @@ describe("BillAccountForm", () => {
 
             await user.type(input("name"), "Origin Gas");
             await user.type(input("accountNumber"), "GAS001");
-            await user.click(screen.getByRole("button", { name: "Create" }));
+            await user.click(screen.getByRole("button", { name: "Add" }));
 
             expect(mocks.createMutate).toHaveBeenCalledTimes(1);
             expect(mocks.createMutate).toHaveBeenCalledWith(expect.objectContaining({ name: "Origin Gas", accountNumber: "GAS001", currency: "AUD", shareWithFamily: true }));

@@ -25,7 +25,7 @@ function AllBillAccounts() {
             title="Accounts"
             breadcrumbs={[{ text: "Accounts", route: "/bills/accounts" }]}
             actions={[
-                { id: "create", label: "Add Account", icon: "plus", group: "write", to: "/bills/accounts/create" },
+                { id: "add", label: "Add Account", icon: "plus", group: "write", to: "/bills/accounts/add" },
             ]}
         >
             <SectionTable striped>

@@ -32,7 +32,7 @@ export const useCreateRule = () => {
     });
 
     const withToast = (variables: Parameters<typeof mutateAsync>[0]) =>
-        toast.promise(mutateAsync(variables), { pending: "Creating rule", success: "Rule created", error: "Failed to create rule" });
+        toast.promise(mutateAsync(variables), { pending: "Adding rule", success: "Rule added", error: "Failed to add rule" });
 
     return {
         ...rest,

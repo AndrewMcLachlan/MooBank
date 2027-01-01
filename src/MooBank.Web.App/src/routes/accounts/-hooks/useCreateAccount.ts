@@ -15,7 +15,7 @@ export const useCreateAccount = () => {
 
     return {
         mutateAsync: (account: CreateAccount) =>
-            toast.promise(mutateAsync({ body: account }), { pending: "Creating account", success: "Account created", error: "Failed to create account" }),
+            toast.promise(mutateAsync({ body: account }), { pending: "Adding account", success: "Account added", error: "Failed to add account" }),
         ...rest,
     };
 };

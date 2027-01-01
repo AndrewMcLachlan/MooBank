@@ -34,7 +34,7 @@ export const useCreateInstitution = () => {
 
     return {
         mutateAsync: (institution: Institution) =>
-            toast.promise(mutateAsync({ body: institution as any }), { pending: "Creating institution", success: "Institution created", error: "Failed to create institution" }),
+            toast.promise(mutateAsync({ body: institution as any }), { pending: "Adding institution", success: "Institution added", error: "Failed to add institution" }),
         ...rest,
     };
 }

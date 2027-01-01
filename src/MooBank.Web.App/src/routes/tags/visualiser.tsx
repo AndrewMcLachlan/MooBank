@@ -59,7 +59,7 @@ function Visualiser() {
     if (index.byId.size === 0) {
         return (
             <TagsPage>
-                <div className="visualiser-page">No tags yet. Create some on the Tags page.</div>
+                <div className="visualiser-page">No tags yet. Add some on the Tags page.</div>
             </TagsPage>
         );
     }

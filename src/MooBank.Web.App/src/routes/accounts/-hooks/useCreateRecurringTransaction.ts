@@ -42,7 +42,7 @@ export const useCreateRecurringTransaction = (instrumentId: string, virtualInstr
 
     const create = (recurringTransaction: RecurringTransactionDetails) => {
 
-        toast.promise(mutateAsync({ body: recurringTransaction, path: { instrumentId, virtualInstrumentId } }), { pending: "Creating recurring transaction", success: "Recurring transaction created", error: "Failed to create recurring transaction" });
+        toast.promise(mutateAsync({ body: recurringTransaction, path: { instrumentId, virtualInstrumentId } }), { pending: "Adding recurring transaction", success: "Recurring transaction added", error: "Failed to add recurring transaction" });
     };
 
     return create;

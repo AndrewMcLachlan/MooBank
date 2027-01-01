@@ -34,8 +34,8 @@ const accountOptionGroups: AccountOptionGroup[] = [
         options: [
             { type: "Superannuation", label: "Super", description: "Retirement savings" },
             { type: "Investment", label: "Investment", description: "An account with a broker or fund" },
-            { type: "Shares", label: "Shares", description: "A single holding, tracked by price", to: "/shares/create" },
-            { type: "Asset", label: "Asset", description: "Property, vehicles and valuables", to: "/assets/create" },
+            { type: "Shares", label: "Shares", description: "A single holding, tracked by price", to: "/shares/add" },
+            { type: "Asset", label: "Asset", description: "Property, vehicles and valuables", to: "/assets/add" },
         ],
     },
 ];
@@ -55,7 +55,7 @@ export const AddAccountDialog: React.FC<AddAccountDialogProps> = ({ show, onHide
                         {options.map(({ type, label, description, to }) =>
                             <Link
                                 key={type}
-                                to={to ?? "/accounts/create"}
+                                to={to ?? "/accounts/add"}
                                 search={(to ? undefined : { type }) as any}
                                 style={{ "--tile-hue": `var(--hue-${accountTypeHues[type]})` } as React.CSSProperties}
                                 onClick={onHide}

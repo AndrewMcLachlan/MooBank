@@ -95,7 +95,7 @@ export const BillAccountForm: React.FC<BillAccountFormProps> = ({ account }) => 
                 <Form.Check />
                 <Form.Label className="form-check-label">Visible to other family members</Form.Label>
             </Form.Group>
-            <Button type="submit" variant="primary" disabled={isPending}>{account ? "Save" : "Create"}</Button>
+            <Button type="submit" variant="primary" disabled={isPending}>{account ? "Save" : "Add"}</Button>
         </SectionForm>
     );
 };

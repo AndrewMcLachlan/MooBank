@@ -60,7 +60,7 @@ export const AddBill: React.FC<AddBillProps> = ({ accountId, show, onHide }) => 
             <BillForm
                     form={form}
                     chargeTypes={chargeTypes ?? []}
-                    submitLabel="Create Bill"
+                    submitLabel="Add Bill"
                     pending={createBill.isPending}
                     onSubmit={handleSubmit}
                     onCancel={handleClose}

@@ -30,7 +30,7 @@ function ManageFamily() {
     }
 
     return (
-        <Page title="Create Family" breadcrumbs={[{ text: "Families", route: "/settings/families" }, { text: family?.name, route: `/settings/families/{${family?.id}}` }]}>
+        <Page title="Manage Family" breadcrumbs={[{ text: "Families", route: "/settings/families" }, { text: family?.name, route: `/settings/families/${family?.id}` }]}>
            <FamilyForm key={family?.id} buttonText="Update" onSave={handleSubmit} family={family} />
         </Page>
     );

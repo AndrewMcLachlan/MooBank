@@ -12,7 +12,7 @@ import { useForm } from "react-hook-form";
 import { useCreateStockHolding } from "./-hooks/useCreateStockHolding";
 import type { CreateStock } from "api/types.gen";
 
-export const Route = createFileRoute("/shares/create")({
+export const Route = createFileRoute("/shares/add")({
     component: CreateStockHolding,
 });
 
@@ -39,7 +39,7 @@ function CreateStockHolding() {
     const form = useForm<CreateStock>();
 
     return (
-        <Page title="Create Shares" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Create Shares", route: "/stock/create" }]}>
+        <Page title="Add Shares" breadcrumbs={[{ text: "Accounts", route: "/accounts" }, { text: "Add Shares", route: "/shares/add" }]}>
             <SectionForm form={form} onSubmit={handleSubmit}>
                 <Form.Group groupId="name" >
                     <Form.Label>Name</Form.Label>
